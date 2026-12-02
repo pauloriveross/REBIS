@@ -1,0 +1,27 @@
+# Node
+node_modules/
+.pnpm-store/
+dist/
+coverage/
+*.tsbuildinfo
+.vitest/
+
+# Foundry
+contracts/out/
+contracts/cache/
+contracts/broadcast/
+
+# Local state and secrets
+.env
+.env.*
+!.env.example
+.rebis/
+
+# Editors and OS
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+# Logs
+*.log

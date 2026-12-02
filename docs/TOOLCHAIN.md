@@ -13,7 +13,7 @@ Versiones observadas en la máquina de desarrollo al escribir este documento:
 | Node | `24.14.0` | `.nvmrc`, `engines.node` |
 | pnpm | `11.5.3` | `packageManager` |
 | git | `2.53.0` | — |
-| Foundry | estable (instalar con `foundryup`) | `foundry-toolchain` en CI |
+| Foundry | `1.10.1` (binario nativo de Windows; en CI se fija por versión) | `foundry-toolchain` en CI |
 | solc | `0.8.28` | `foundry.toml` |
 | TypeScript | `5.9.x` | `package.json` |
 | vitest | `3.x` | `package.json` |
@@ -27,6 +27,7 @@ Reglas:
 - Las versiones exactas de las dependencias se fijan en `pnpm-lock.yaml`; el rango de `package.json` no sustituye al lock.
 - `pnpm install --frozen-lockfile` es obligatorio en CI.
 - Foundry se fija por versión o commit en el workflow, no con "latest".
+- En Windows se usa el binario nativo del release oficial (`foundry_vX.Y.Z_win32_amd64.zip`), verificado por SHA-256, e instalado en `%USERPROFILE%\.foundry\bin`. `foundryup` no es necesario en este equipo.
 - Si una versión de solc cambia, se anota en un ADR y se actualiza `foundry.toml`; el layout de storage y los vectores se vuelven a probar.
 
 ## 2. Estructura del monorepo
