@@ -1,0 +1,80 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://rebis.dev/schemas/manifest.schema.json",
+  "title": "REBIS manifest v2",
+  "description": "Manifiesto de integridad anclado on-chain. Ver spec/manifest-v2.md.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "chainId",
+    "registry",
+    "domain",
+    "version",
+    "builtAt",
+    "assets",
+    "htmlProjection",
+    "inlineScripts",
+    "allowedExternalOrigins"
+  ],
+  "properties": {
+    "schema": {
+      "const": 2
+    },
+    "chainId": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "registry": {
+      "type": "string",
+      "pattern": "^0x[0-9a-f]{40}$"
+    },
+    "domain": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 253,
+      "pattern": "^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?(?:\\.[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)*$"
+    },
+    "version": {
+      "type": "string",
+      "maxLength": 64
+    },
+    "builtAt": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$"
+    },
+    "assets": {
+      "type": "object",
+      "propertyNames": {
+        "pattern": "^/(?!\\.{1,2}(/|$))(?!.*/\\.{1,2}(/|$)).*$"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/sri"
+      }
+    },
+    "htmlProjection": {
+      "$ref": "#/$defs/sri"
+    },
+    "inlineScripts": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/sri"
+      },
+      "uniqueItems": true
+    },
+    "allowedExternalOrigins": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^https://[a-z0-9.-]+(?::[0-9]{1,5})?$"
+      },
+      "uniqueItems": true
+    }
+  },
+  "$defs": {
+    "sri": {
+      "type": "string",
+      "pattern": "^sha384-[A-Za-z0-9+/]{64}$"
+    }
+  }
+}

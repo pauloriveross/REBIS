@@ -1,0 +1,319 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://rebis.dev/schemas/config.schema.json",
+  "title": "REBIS configuration",
+  "description": "integrity.config.json. Ver spec/config.md.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "domain", "chainId", "registry", "rpc", "dns"],
+  "properties": {
+    "schema": {
+      "const": 1
+    },
+    "domain": {
+      "$ref": "#/$defs/domain"
+    },
+    "chainId": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "registry": {
+      "$ref": "#/$defs/address"
+    },
+    "projectId": {
+      "$ref": "#/$defs/bytes32"
+    },
+    "adminOriginal": {
+      "$ref": "#/$defs/address"
+    },
+    "adminPinned": {
+      "$ref": "#/$defs/address"
+    },
+    "deploymentBlock": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "rpc": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["urls"],
+      "properties": {
+        "urls": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 4,
+          "items": {
+            "type": "string",
+            "pattern": "^https?://"
+          }
+        },
+        "timeoutMs": {
+          "type": "integer",
+          "minimum": 1000,
+          "default": 10000
+        },
+        "retries": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 5,
+          "default": 2
+        },
+        "finality": {
+          "type": "string",
+          "enum": ["latest", "safe"],
+          "default": "safe"
+        },
+        "eventConfirmations": {
+          "type": "integer",
+          "minimum": 2,
+          "default": 64
+        },
+        "maxLogRange": {
+          "type": "integer",
+          "minimum": 1,
+          "default": 10000
+        },
+        "maxLogs": {
+          "type": "integer",
+          "minimum": 1,
+          "default": 10000
+        },
+        "allowSingleRpc": {
+          "type": "boolean",
+          "default": false
+        }
+      }
+    },
+    "dns": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["resolvers"],
+      "properties": {
+        "resolvers": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 4,
+          "items": {
+            "$ref": "#/$defs/resolver"
+          }
+        },
+        "timeoutMs": {
+          "type": "integer",
+          "minimum": 1000,
+          "default": 5000
+        },
+        "requireTwo": {
+          "type": "boolean",
+          "default": true
+        }
+      }
+    },
+    "graceWindowSeconds": {
+      "type": "integer",
+      "minimum": 0,
+      "default": 1800
+    },
+    "clockSkewSeconds": {
+      "type": "integer",
+      "minimum": 0,
+      "default": 300
+    },
+    "allowedExternalOrigins": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/origin"
+      },
+      "uniqueItems": true
+    },
+    "allowedInlineHashes": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/sri"
+      },
+      "uniqueItems": true
+    },
+    "allowedElements": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "uniqueItems": true
+    },
+    "includeMedia": {
+      "type": "boolean",
+      "default": false
+    },
+    "limits": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "maxAssets": {
+          "type": "integer",
+          "minimum": 1,
+          "default": 500
+        },
+        "maxAssetBytes": {
+          "type": "integer",
+          "minimum": 1,
+          "default": 20971520
+        },
+        "maxManifestBytes": {
+          "type": "integer",
+          "minimum": 1,
+          "default": 2097152
+        },
+        "maxRedirects": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 10,
+          "default": 3
+        },
+        "requestTimeoutMs": {
+          "type": "integer",
+          "minimum": 1000,
+          "default": 15000
+        },
+        "maxTotalBytes": {
+          "type": "integer",
+          "minimum": 1,
+          "default": 2147483648
+        }
+      }
+    },
+    "csp": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "mode": {
+          "type": "string",
+          "enum": ["report-only", "enforce"],
+          "default": "report-only"
+        },
+        "allowInlineStyles": {
+          "type": "boolean",
+          "default": false
+        },
+        "directives": {
+          "type": "object",
+          "propertyNames": {
+            "pattern": "^[a-z][a-z-]*$"
+          },
+          "additionalProperties": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    "watch": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "statePath": {
+          "type": "string",
+          "minLength": 1,
+          "default": ".rebis/watch-state.json"
+        },
+        "errorAlertThreshold": {
+          "type": "integer",
+          "minimum": 1,
+          "default": 3
+        },
+        "failRecheckSeconds": {
+          "type": "integer",
+          "minimum": 0,
+          "default": 60
+        },
+        "reorgWindow": {
+          "type": "integer",
+          "minimum": 0,
+          "default": 64
+        },
+        "maxCatchupBlocks": {
+          "type": "integer",
+          "minimum": 1,
+          "default": 5000000
+        }
+      }
+    },
+    "profiles": {
+      "type": "object",
+      "additionalProperties": {
+        "$ref": "#/$defs/profile"
+      }
+    }
+  },
+  "$defs": {
+    "address": {
+      "type": "string",
+      "pattern": "^0x[0-9a-f]{40}$"
+    },
+    "bytes32": {
+      "type": "string",
+      "pattern": "^0x[0-9a-f]{64}$"
+    },
+    "sri": {
+      "type": "string",
+      "pattern": "^sha384-[A-Za-z0-9+/]{64}$"
+    },
+    "domain": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 253,
+      "pattern": "^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?(?:\\.[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)*$"
+    },
+    "origin": {
+      "type": "string",
+      "pattern": "^https://[a-z0-9.-]+(?::[0-9]{1,5})?$"
+    },
+    "resolver": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "url"],
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "url": {
+          "type": "string",
+          "pattern": "^https://"
+        }
+      }
+    },
+    "profile": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "userAgent": {
+          "type": "string",
+          "minLength": 1
+        },
+        "acceptLanguage": {
+          "type": "string",
+          "minLength": 1
+        },
+        "headers": {
+          "type": "object",
+          "propertyNames": {
+            "not": {
+              "enum": [
+                "Host",
+                "host",
+                "Content-Length",
+                "content-length",
+                "Cookie",
+                "cookie"
+              ]
+            }
+          },
+          "additionalProperties": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  }
+}
