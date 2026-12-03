@@ -35,7 +35,7 @@ Cada spike tiene un objetivo, un tiempo acotado, un criterio de éxito y un plan
 | S3: puntualidad del cron de Actions | Programar un workflow cada 15 minutos durante 48 horas y registrar los retrasos | 1 h de montaje, medición pasiva | Se conoce el retraso real y se fija `graceWindowSeconds` con datos | Cron externo (por ejemplo Cloudflare Cron Triggers) que dispara `workflow_dispatch` |
 | S4: gas en Base Sepolia | Medir `anchorRelease`, `confirmRelease`, `revokeRelease` y `revokeRange` para N = 10, 50 y 100 | 2 h | Se fija el límite máximo de `revokeRange` | Reducir el tamaño máximo del lote |
 | S5: paridad Solidity y TypeScript | Comprobar que `projectId` y `manifestHash` coinciden entre Foundry (`cast`) y viem/`canonicalize`, con dominios en minúsculas, con punto final, en punycode y con unicode | 1 h | Todos los vectores coinciden byte a byte | Corregir la normalización o la codificación hasta que coincidan |
-| S6: DoH desde el navegador | Consultar el TXT desde una página estática contra Cloudflare y Google, comprobando CORS y el formato de respuesta | 1 h | Ambas consultas funcionan desde el navegador | Si alguno no permite CORS, usar un resolutor alternativo o dejar el escáner con un solo resolutor y avisarlo |
+| S6: DoH desde el navegador | Consultar el TXT desde una página estática contra Cloudflare y Google, comprobando CORS y el formato de respuesta | 1 h | Ambas consultas funcionan desde el navegador | Si alguno no permite CORS, usar un resolutor alternativo o dejar la plataforma con un solo resolutor y avisarlo |
 
 El resultado de cada spike se registra en un ADR o en el propio documento, aunque sea con una línea.
 
@@ -109,4 +109,4 @@ rebis/
 
 - Cada semana termina con su criterio de salida, y la semana 0 con el corte vertical funcionando.
 - Los ADR se escriben en el momento de decidir, no al final: cada uno es corto y deja constancia del porqué.
-- El orden de recorte del plan se mantiene: primero Halmos, luego la VM de multi-vantage, luego el modo strict del Service Worker y luego el escáner web.
+- El orden de recorte del plan se mantiene: primero Halmos, luego la VM de multi-vantage, luego el modo strict del Service Worker y luego la consola de administración de la plataforma web.

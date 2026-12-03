@@ -70,7 +70,7 @@ _webintegrity.tudominio.cl. 300 IN TXT "v=1; chain=8453; registry=0x111111111111
 
 ## 4. Consulta por DoH
 
-El CLI, el escáner y el Service Worker consultan por DNS over HTTPS a **dos resolutores independientes** configurados en `integrity.config.json` (`config.md` §3). Referencia:
+El CLI, la plataforma web y el Service Worker consultan por DNS over HTTPS a **dos resolutores independientes** configurados en `integrity.config.json` (`config.md` §3). Referencia:
 
 | Resolutor | Endpoint | Formato |
 | --- | --- | --- |

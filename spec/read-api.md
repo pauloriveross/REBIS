@@ -233,7 +233,7 @@ Los errores personalizados están definidos en `contract-states.md` §6. La deco
 
 ## 10. Decisiones abiertas
 
-- **Chequeo de derivación opcional:** por defecto no se ejecuta. Se activa con `adminOriginal` en la configuración (sin coste de logs) o con `--deep` (una lectura de eventos). Si en el futuro el escáner web necesita el chequeo sin configuración, se reevalúa el cuarto slot o un indexador.
+- **Chequeo de derivación opcional:** por defecto no se ejecuta. Se activa con `adminOriginal` en la configuración (sin coste de logs) o con `--deep` (una lectura de eventos). Si en el futuro la plataforma web necesita el chequeo sin configuración, se reevalúa el cuarto slot o un indexador.
 - **`STALE_RELEASE` acotado:** solo contra `latest - 1`. La detección de releases revocados o de versiones más antiguas queda para v2.
 - **`projectExists`:** no se añade; `getProject` que revierte es suficiente.
 - **`domain` en storage:** no se guarda. El dominio vive en el TXT, en el manifiesto y en el evento.

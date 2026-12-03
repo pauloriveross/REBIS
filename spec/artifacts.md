@@ -2,7 +2,7 @@
 
 Destino en el repo: `spec/artifacts.md` · Versión 0.1 (borrador para revisar antes de la semana 3)
 
-Define qué escribe `rebis build`, dónde se sirve cada artefacto, con qué cabeceras y cómo se descubre el manifiesto. Sin una ruta canónica, el CLI, el escáner y el Service Worker no pueden encontrar el manifiesto de forma independiente.
+Define qué escribe `rebis build`, dónde se sirve cada artefacto, con qué cabeceras y cómo se descubre el manifiesto. Sin una ruta canónica, el CLI, la plataforma web y el Service Worker no pueden encontrar el manifiesto de forma independiente.
 
 ## 1. Salidas de `rebis build`
 
@@ -72,7 +72,7 @@ El paso 5 depende del 4: la proyección incluye el atributo `integrity` que se a
 
 Reglas:
 
-- `Access-Control-Allow-Origin: *` se emite para el manifiesto, el HTML y los assets. Son archivos estáticos públicos; abrir su lectura no expone nada que el navegador no pueda descargar ya. Se puede desactivar con `--no-cors`, y entonces el escáner web no funciona contra ese sitio (el CLI sí).
+- `Access-Control-Allow-Origin: *` se emite para el manifiesto, el HTML y los assets. Son archivos estáticos públicos; abrir su lectura no expone nada que el navegador no pueda descargar ya. Se puede desactivar con `--no-cors`, y entonces la plataforma web no funciona contra ese sitio (el CLI sí).
 - `Cache-Control: no-cache` es el valor por defecto para HTML y manifiesto. Los assets pueden usar `public, max-age=31536000, immutable` solo con `--immutable-assets`; el verificador usa `cache: "no-store"` de todos modos.
 - `X-Content-Type-Options: nosniff` se emite siempre.
 - La CSP se emite en `Content-Security-Policy-Report-Only` por defecto y en `Content-Security-Policy` con `--enforce` (`config.md` §3.6).
@@ -115,7 +115,7 @@ Detalles:
 
 ## 6. Matriz de hosts
 
-| Host | `_headers` | CORS | CSP | Escáner web | CLI `verify` |
+| Host | `_headers` | CORS | CSP | Plataforma web | CLI `verify` |
 | --- | --- | --- | --- | --- | --- |
 | Cloudflare Pages | Sí | Sí | Sí | Sí | Sí |
 | Netlify | Sí | Sí | Sí | Sí | Sí |
@@ -125,7 +125,7 @@ Detalles:
 | nginx propio | No | Manual | Manual | Solo si se configura CORS | Sí |
 
 - v1 emite `_headers` para Cloudflare Pages y Netlify.
-- Un sitio sin CORS sigue siendo verificable con el CLI; el escáner muestra un mensaje claro y sugiere `rebis verify`.
+- Un sitio sin CORS sigue siendo verificable con el CLI; la plataforma muestra un mensaje claro y sugiere `rebis verify`.
 - Un sitio sin CSP sigue siendo verificable; la CSP es defensa en profundidad, no parte de la integridad.
 - Vercel y GitHub Pages quedan fuera de v1. Si se añaden, será con un generador por host, no con un `_headers` que el host ignora.
 

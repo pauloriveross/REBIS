@@ -2,7 +2,7 @@
 
 Destino en el repo: `spec/config.md` · Versión 0.1 (borrador para revisar antes de la semana 2)
 
-Define el archivo que comparten `build`, `anchor`, `verify`, `watch`, el escáner y el Service Worker. Reemplaza y amplía el bloque de `manifest-v2.md` §7.
+Define el archivo que comparten `build`, `anchor`, `verify`, `watch`, la plataforma web y el Service Worker. Reemplaza y amplía el bloque de `manifest-v2.md` §7.
 
 ## 1. Nombre, ubicación y precedencia
 

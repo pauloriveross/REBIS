@@ -21,6 +21,10 @@ Versiones observadas en la máquina de desarrollo al escribir este documento:
 | viem | `2.x` | `package.json` |
 | parse5 | `7.x` | `package.json` |
 | canonicalize | `2.x` | `package.json` |
+| Vite + React | última estable al crear `apps/web` | `apps/web/package.json` |
+| Python | `3.14.3` | Graphify (herramienta local, no runtime) |
+| uv | `0.12.23` | `uv tool install "graphifyy[solidity]"` |
+| Graphify | `0.9.125` | `.opencode/`, `graphify-out/` |
 
 Reglas:
 
@@ -48,7 +52,7 @@ rebis/
 │   ├── cli/                       # binario `rebis`
 │   └── sw-verifier/               # Service Worker
 ├── apps/
-│   └── scanner/                   # página estática
+│   └── web/                       # plataforma estática: verificar, revisar, administrar
 ├── action/                        # Composite GitHub Action
 ├── fixtures/                      # HTML real de Cloudflare, Netlify y Pages
 ├── demo-site/                     # dogfooding
@@ -58,9 +62,13 @@ rebis/
 ├── pnpm-workspace.yaml
 ├── pnpm-lock.yaml
 ├── tsconfig.base.json
+├── .opencode/                     # skill + plugin de Graphify para OpenCode
+├── graphify-out/                  # grafo versionado (graph.json, graph.html, reporte)
 ├── .nvmrc
 ├── .editorconfig
 ├── .gitignore
+├── .graphifyignore
+├── AGENTS.md
 └── README.md
 ```
 
@@ -71,10 +79,10 @@ rebis/
 | `packages/core` | `@rebis/core` | JCS, SHA-384, normalización de dominio, `projectId`, proyección HTML, ABI, tipos y vectores |
 | `packages/cli` | `@rebis/cli` | `rebis build`, `rebis anchor`, `rebis verify`, `rebis watch` |
 | `packages/sw-verifier` | `@rebis/sw-verifier` | Service Worker report/strict |
-| `apps/scanner` | — | Página estática que reutiliza `core` |
+| `apps/web` | `@rebis/web` | Plataforma estática: verificador, ficha de proyecto, historial y consola de administración |
 | `action` | — | Composite Action; no es un paquete npm |
 
-`core` no depende de `viem` para la lógica pura de hashing; `viem` se usa en la capa de lectura de cadena y en el ABI. El Service Worker y el escáner importan `core`, nunca duplican la lógica.
+`core` no depende de `viem` para la lógica pura de hashing; `viem` se usa en la capa de lectura de cadena y en el ABI. El Service Worker y la plataforma web importan `core`, nunca duplican la lógica.
 
 ### 2.2 `pnpm-workspace.yaml`
 
@@ -180,8 +188,31 @@ Reglas:
 | `pnpm forge:coverage` | `forge coverage` |
 | `pnpm vectors` | Ejecuta los vectores de `core` contra `cast` |
 | `pnpm rebis --help` | CLI en desarrollo |
+| `pnpm --filter @rebis/web dev` | Servidor de desarrollo de la plataforma |
+| `pnpm --filter @rebis/web build` | Build estático de la plataforma |
 
-## 7. Decisiones abiertas
+## 7. Graphify
+
+Graphify construye un grafo de conocimiento del repo y lo expone a OpenCode mediante el skill y el plugin project-scoped. La instalación vive en `.opencode/` y las reglas de uso en `AGENTS.md`.
+
+```bash
+uv tool install "graphifyy[solidity]"          # incluye tree-sitter-solidity
+graphify install --project --platform opencode # regenera .opencode/ y AGENTS.md
+graphify update .                              # AST-only, sin coste de API
+graphify query "¿cómo se calcula el projectId?"
+graphify path "build" "manifestHash"
+graphify explain "WebIntegrityRegistry"
+```
+
+Reglas:
+
+- `graphify-out/graph.json`, `graph.html`, `GRAPH_REPORT.md` y `manifest.json` se versionan; `graphify-out/cache/` y el estado de build se ignoran.
+- `.graphifyignore` excluye `node_modules`, `contracts/lib`, `contracts/out`, `dist`, `coverage`, `pnpm-lock.yaml` y el propio `graphify-out/`.
+- Después de cambiar código se ejecuta `graphify update .`; es incremental y no consume API.
+- La extracción semántica de documentos e imágenes (`/graphify --update` en el asistente) es opcional y sí consume API; para el día a día basta el grafo AST.
+- En CI no se reconstruye el grafo: se versiona para que el agente lo encuentre ya construido.
+
+## 8. Decisiones abiertas
 
 - **Versión exacta de solc:** `0.8.28` es la objetivo; si Foundry recomienda otra estable al iniciar, se actualiza con un ADR y se revalidan los vectores.
 - **Runner de tests:** vitest. Si el Service Worker necesita un entorno de navegador, se añade Playwright solo para `sw-verifier`, no para `core`.

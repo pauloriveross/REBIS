@@ -1,0 +1,21 @@
+# Dependencias y código generado
+node_modules/
+contracts/lib/
+contracts/out/
+contracts/cache/
+contracts/broadcast/
+**/dist/
+coverage/
+**/*.tsbuildinfo
+
+# Estado local y secretos
+.env
+.env.*
+.rebis/
+
+# Artefactos de graphify (nunca se indexan a sí mismos)
+graphify-out/
+
+# Lockfiles y binarios
+pnpm-lock.yaml
+*.lock

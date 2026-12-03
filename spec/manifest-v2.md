@@ -2,7 +2,7 @@
 
 Destino en el repo: `spec/manifest-v2.md` · Versión 0.1 (borrador para revisar antes de la semana 2)
 
-Este documento define qué contiene el manifiesto, cómo se canonicaliza y se hashea, y qué reglas aplica la proyección del HTML. `packages/core` lo implementa, y `core/test-vectors.json` lo ejecutan el CLI, el escáner y el Service Worker.
+Este documento define qué contiene el manifiesto, cómo se canonicaliza y se hashea, y qué reglas aplica la proyección del HTML. `packages/core` lo implementa, y `core/test-vectors.json` lo ejecutan el CLI, la plataforma web y el Service Worker.
 
 ## 1. Campos del manifiesto
 

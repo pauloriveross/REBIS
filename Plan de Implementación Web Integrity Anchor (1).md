@@ -15,12 +15,12 @@ En todos, el contrato estaba bien y cayó el front. Este sistema no impide el at
 
 ## 1. Alcance, principios y supuestos
 
-REBIS es un sistema de **detección** de manipulación de frontends estáticos y dApps: ancla on-chain un manifiesto de integridad por release y deja que cualquiera verifique el sitio en vivo contra él. No previene que un origen comprometido sirva contenido malicioso; lo hace detectable y revocable rápido. El plan completo cubre **\~6 semanas** (supuesto: \~15 h/semana, unas 90 h).
+REBIS es un sistema de **detección** de manipulación de frontends estáticos y dApps: ancla on-chain un manifiesto de integridad por release y deja que cualquiera verifique el sitio en vivo contra él. No previene que un origen comprometido sirva contenido malicioso; lo hace detectable y revocable rápido. El plan completo cubre **\~6 semanas** (supuesto: \~17 h/semana, unas 104 h con la plataforma web).
 
 **Decisiones de diseño clave:**
 
 - El TXT DNS publica el **`projectId`**, no el admin, así que rotar el admin no rompe la verificación.
-- **Sin Worker:** el propio sitio emite CORS en `_headers` y el escáner consulta directo.
+- **Sin Worker:** el propio sitio emite CORS en `_headers` y la plataforma consulta directo.
 - `watch` ejecuta **`verify` contra el sitio en vivo**, además de leer eventos on-chain.
 - La proyección del HTML se limita a `script[src]` y `link[href]` del mismo origen y los scripts inline se registran por hash; se prueba con fixtures reales de Cloudflare.
 - Dominio normalizado (minúsculas, IDNA, sin punto final) y manifiesto con `builtAt`.
@@ -31,12 +31,12 @@ REBIS es un sistema de **detección** de manipulación de frontends estáticos y
 
 **Principios:**
 
-1. Un solo núcleo de lógica (`core/`) compartido por CLI, escáner y Service Worker.
+1. Un solo núcleo de lógica (`core/`) compartido por CLI, plataforma web y Service Worker.
 2. Ningún tercero con autoridad de verificación.
 3. El anclaje es post-deploy y no bloqueante: nunca rompe un despliegue.
 4. Cada límite del sistema se documenta y, donde es posible, se reproduce con una demo.
 
-**Criterios de éxito:** un sitio real con dominio propio anclado y verificado cada 15 minutos; una demo reproducible por cada fila "Detectada" del modelo de amenazas; un informe de revisión con hallazgos propios y su corrección.
+**Criterios de éxito:** un sitio real con dominio propio anclado y verificado cada 15 minutos; una demo reproducible por cada fila "Detectada" del modelo de amenazas; la plataforma web muestra el mismo veredicto que el CLI y permite revisar hash, release e historial; un informe de revisión con hallazgos propios y su corrección.
 
 ## 2. Arquitectura del monorepo
 
@@ -50,7 +50,7 @@ rebis/
 │   ├── cli/              # comandos: build · anchor · verify · watch
 │   └── sw-verifier/      # Service Worker que verifica assets en runtime
 ├── apps/
-│   └── scanner/          # página estática, sin backend
+│   └── web/              # plataforma estática: verificar, revisar y administrar
 ├── action/               # Composite GitHub Action (pin por SHA)
 ├── fixtures/             # HTML real servido por Cloudflare, Netlify y Pages
 ├── demo-site/            # sitio de ejemplo con dominio real (dogfooding)
@@ -153,7 +153,7 @@ Solo se hashean los archivos que el navegador ejecuta o interpreta como parte de
 
 - **Canonicalización:** RFC 8785 (JCS) con `canonicalize`; `manifestHash = keccak256(utf8(canonical))`.
 - **Normalización de dominio:** minúsculas, IDNA/punycode y sin punto final, aplicada en `core` antes de calcular el `projectId`. `TuDominio.cl`, `tudominio.cl.` y su versión punycode producen el mismo id.
-- **Vectores de prueba:** `test-vectors.json` en `core/`, ejecutado por el CLI, el escáner y el Service Worker.
+- **Vectores de prueba:** `test-vectors.json` en `core/`, ejecutado por el CLI, la plataforma web y el Service Worker.
 
 ### Proyección de seguridad del HTML (acotada)
 
@@ -225,16 +225,47 @@ Una página con los pasos, en orden, cuando llega una alerta:
 4. **Recuperar:** redeploy desde un commit verificado, `anchor` desde el admin y `verify --strict`.
 5. **Cerrar:** registrar la línea de tiempo en el repo (sin secretos) y actualizar el modelo de amenazas si el incidente reveló un hueco.
 
-## 6. Fase 4: escáner web sin Worker
+## 6. Fase 4: plataforma web de verificación y revisión
 
-Una página estática sin backend ni wallet, que reutiliza `core` y funciona solo con sitios que habilitan CORS; para el resto está el CLI.
+Una aplicación estática en Cloudflare Pages, sin backend, que reutiliza `@rebis/core` y `viem`. Tiene dos caras: **verificar** un dominio en vivo y **revisar** todo lo que el contrato y los artefactos dicen de un proyecto. La consola de administración con wallet es opcional y solo firma; no añade autoridad nueva ni guarda llaves.
+
+### Rutas
+
+| Ruta | Qué hace | Requiere wallet |
+| --- | --- | --- |
+| `/` | Verificador: input de dominio, estado global y los cinco chequeos | No |
+| `/p/:chainId/:projectId` | Ficha del proyecto: identidad, release vigente, historial, assets, HTML y timeline | No |
+| `/p/:chainId/:projectId/releases/:index` | Detalle de un release: manifiesto, hashes, confirmación/revocación y TX | No |
+| `/p/:chainId/:projectId/admin` | Consola: `registerProject`, `anchorRelease`, `confirmRelease`, `revokeRelease`/`revokeRange`, `setDeployer`, `setRequireConfirmation`, `proposeAdmin`/`acceptAdmin` | Sí |
+| `/report?domain=…` | Informe JSON descargable y enlace compartible del último chequeo | No |
+
+Las rutas son deep links: `chainId`, `registry` y `projectId` viajan en la URL para que un informe se comparta sin estado local. Si falta el `registry`, se resuelve por el TXT del dominio o por `integrity.config.json`; si hay discrepancia, se muestra `FAIL` con la fuente de cada valor.
+
+### Qué muestra la ficha del proyecto
+
+- **Identidad:** dominio normalizado, `projectId`, red, dirección del registry, admin, deployer y `requireConfirmation`.
+- **Release vigente:** índice, `version`, `manifestHash` (completo, abreviado y con botón de copiar), `builtAt`, `timestamp`, `confirmed`, `revoked`, y los punteros `latest` / `latestConfirmed`.
+- **Historial:** tabla de releases con estado, confirmación, revocación, antigüedad y enlaces a Basescan. Se construye con los eventos `ReleaseAnchored`, `ReleaseConfirmed` y `ReleaseRevoked`, leídos por `getLogs` filtrado por el topic del `projectId`; `getRelease(id, index)` completa el detalle. No se asume `getReleases`, que no existe en v1.
+- **Assets:** tabla `path`, `sha384` esperado, `sha384` obtenido, tamaño, `status` (`OK`/`FAIL`/`ERROR`) y origen, con filtros por estado y búsqueda por ruta.
+- **HTML:** `htmlProjection` con scripts inline permitidos, orígenes externos y hallazgos; cada diferencia explica si es `WARN` o `FAIL`.
+- **Timeline:** `ProjectRegistered`, `ReleaseAnchored`, `ReleaseConfirmed`, `ReleaseRevoked`, `DeployerChanged`, `AdminProposed` y `AdminAccepted`, con bloque, TX y enlace a Basescan.
+- **Diagnóstico:** los cinco chequeos con el mismo JSON de `verify` (`spec/cli-output.md`) y un botón para descargar el informe.
+
+### Fuentes de datos y límites
+
+- **DNS:** DoH contra Cloudflare y Google; se muestran ambos resultados y el bit `AD` como afirmación del resolutor, nunca como prueba.
+- **Cadena:** dos RPC públicos por red; las lecturas se contrastan y una discrepancia se marca `ERROR`, no `OK`.
+- **Eventos:** `getLogs` por rangos de bloques, porque los RPC limitan el rango, desde el bloque de despliegue configurado; caché en IndexedDB con el último bloque revisado y botón de refresco. Sin indexador propio: la plataforma no promete listar proyectos que no reciba por URL o dominio.
+- **Manifiesto y assets:** `fetch` con `cache: "no-store"`, mismo origen y los límites de `verify`; si el sitio no emite CORS, se explica y se sugiere el CLI.
+- **Privacidad:** todo ocurre en el navegador; no hay analytics ni subida de datos. La wallet solo se conecta en `/admin`.
+- **Reproducibilidad:** el informe JSON incluye versión de la plataforma, bloque, timestamp, RPCs y resolutores usados.
 
 ### Cómo evita el Worker
 
 - `rebis build` añade a `_headers` `Access-Control-Allow-Origin: *` para el manifiesto, el HTML y los assets. Son archivos estáticos públicos, así que abrir su lectura a otros orígenes no expone nada nuevo; igualmente se documenta como una decisión explícita (flag `--no-cors` para desactivarlo).
 - El navegador descarga el sitio directamente, con `cache: "no-store"`, y hashea con `crypto.subtle` en paralelo, con los mismos límites de `verify`.
-- El TXT se consulta por DoH contra **dos resolutores** (Cloudflare y Google) y se compara; si difieren, el escáner lo marca como inconsistente. Las lecturas del contrato usan `viem` contra dos RPC distintos.
-- Si el sitio no emite CORS, el escáner lo dice y sugiere `rebis verify` en el CLI; no hay proxy de respaldo.
+- El TXT se consulta por DoH contra **dos resolutores** (Cloudflare y Google) y se compara; si difieren, la plataforma lo marca como inconsistente. Las lecturas del contrato usan `viem` contra dos RPC distintos.
+- Si el sitio no emite CORS, la plataforma lo dice y sugiere `rebis verify` en el CLI; no hay proxy de respaldo.
 
 ### Chequeos
 
@@ -244,7 +275,27 @@ Una página estática sin backend ni wallet, que reutiliza `core` y funciona sol
 4. **Manifiesto y assets:** hash del manifiesto contra el contrato, y bytes de cada asset contra el manifiesto.
 5. **HTML:** proyección de seguridad contra `htmlProjection`, con advertencias por inline y orígenes externos.
 
-Cada resultado usa los estados de `verify` (`OK`, `WARN`, `PENDING`, `ERROR`, `FAIL`) y enlaza a la transacción de Basescan. La página se despliega en Cloudflare Pages y **se verifica a sí misma**: un banner muestra el estado de su propio release anclado.
+Cada resultado usa los estados de `verify` (`OK`, `WARN`, `PENDING`, `ERROR`, `FAIL`) y enlaza a la transacción de Basescan.
+
+### Consola de administración
+
+Solo firma transacciones; no guarda llaves ni crea un backend. Usa `viem` con el conector inyectado (EIP-1193), muestra el resultado de cada TX con enlace a Basescan y pide confirmación explícita antes de revocar o rotar el admin. Cubre:
+
+- `registerProject(domain, deployer, requireConfirmation)` con vista previa del `projectId` derivado.
+- `anchorRelease(id, manifestHash, version)` leyendo el `sri-manifest.json` por URL o archivo local.
+- `confirmRelease`, `revokeRelease` y `revokeRange`, indicando el efecto sobre `latest` y `latestConfirmed`.
+- `setDeployer`, `setRequireConfirmation`, `proposeAdmin` y `acceptAdmin`.
+
+Sin wallet, la ficha sigue siendo de solo lectura. Si el tiempo aprieta, la consola se recorta primero y se mantiene la vista de revisión.
+
+### Entrega
+
+- Vite + React + TypeScript + `viem`; sin framework de UI pesado ni estado global más allá de la URL y una caché local.
+- Se despliega en Cloudflare Pages y **se verifica a sí misma**: un banner muestra el estado de su propio release anclado.
+- `pnpm --filter @rebis/web build` y `pnpm --filter @rebis/web test`; los chequeos comparten los vectores de `core`, no se reimplementan.
+- El informe de la plataforma alimenta la demo y el `RUNBOOK.md`.
+
+**Esfuerzo:** \~14 h dentro de la semana 4 (verificador 4 h, ficha e historial 5 h, assets y HTML 2 h, consola 3 h). Si no cabe, se recorta la consola y se conserva la vista de revisión.
 
 ## 7. Fase 5: defensa en profundidad
 
@@ -280,7 +331,7 @@ Una herramienta de integridad con una cadena de suministro débil es una contrad
 - **Cadena de suministro:** `pnpm-lock.yaml` versionado, `pnpm install --frozen-lockfile` en CI, dependencias mínimas y revisadas (`viem`, `parse5`, `canonicalize`, `playwright`), Dependabot con revisión manual, y todas las Actions de terceros fijadas por SHA.
 - **Publicación verificable:** el paquete `@rebis/cli` se publica en npm con **provenance** (atestación SLSA desde GitHub Actions) y la Action se versiona con tags firmados; el README documenta cómo verificar ambos.
 - **Secretos:** la llave del deployer vive en un *environment* de GitHub con protección de rama; el admin nunca toca CI. Se documenta la rotación y un simulacro de rotación se ejecuta una vez.
-- **Dogfooding:** `demo-site/` y `apps/scanner/` se despliegan con la propia herramienta en un dominio real; el CI del proyecto falla si su propio `verify` falla.
+- **Dogfooding:** `demo-site/` y `apps/web/` se despliegan con la propia herramienta en un dominio real; el CI del proyecto falla si su propio `verify` falla.
 - **Informe de revisión (`SECURITY_REVIEW.md`):** una revisión propia del contrato y del CLI con metodología, hallazgos (con severidad), corrección y prueba que los cubre. Registra los hallazgos propios que aparezcan durante el desarrollo, por ejemplo errores en la derivación del `projectId` o en el layout de storage; son material real para una entrevista.
 - **Divulgación:** un `SECURITY.md` con contacto y política, aunque sea un proyecto personal.
 
@@ -304,7 +355,7 @@ El sistema detecta y permite revocar rápido; solo protege a usuarios finales si
 | **CSP frente a origen comprometido** | **No** | `_headers` lo sirve el mismo origen; la CSP defiende contra XSS |
 | **Llave de admin comprometida** | **No** | Fuera de alcance; se mitiga con hardware wallet y, opcionalmente, un Safe multisig como admin |
 
-**Precisión sobre DNSSEC:** el bit `AD` que devuelve un resolutor DoH es una afirmación de ese resolutor, no una prueba criptográfica que el proyecto valide, y muchos dominios no están firmados. El escáner lo muestra como `AD: sí / no / desconocido` y nunca lo trata como prueba. Validar la cadena DNSSEC localmente queda para v2.
+**Precisión sobre DNSSEC:** el bit `AD` que devuelve un resolutor DoH es una afirmación de ese resolutor, no una prueba criptográfica que el proyecto valide, y muchos dominios no están firmados. La plataforma lo muestra como `AD: sí / no / desconocido` y nunca lo trata como prueba. Validar la cadena DNSSEC localmente queda para v2.
 
 **Supuestos de confianza:** la llave del admin está en hardware wallet; al menos uno de dos RPC es honesto; el verificador corre en una máquina no comprometida; el hosting sirve los bytes que el navegador ejecuta sin reescribirlos (Rocket Loader y Auto Minify desactivados).
 
@@ -319,18 +370,18 @@ Son unas 90 horas a \~15 h/semana; cada semana termina con un criterio de salida
 | 1 | Contrato | `WebIntegrityRegistry.sol`, eventos, admin en dos pasos, `requireConfirmation`; pruebas unitarias, fuzz e invariantes; Slither | `forge test` verde, cobertura ≥ 95 %, test de layout de storage, desplegado y verificado en Base Sepolia |
 | 2 | `core` y fixtures | JCS, normalización de dominio, hashing, proyección HTML, ABI, `test-vectors.json`; fixtures de Cloudflare, Netlify y Pages; `demo-site` con dominio y TXT | Tests de `core` pasan con los fixtures reales; el TXT del demo resuelve |
 | 3 | CLI | `build`, `anchor`, `verify`, `verify --live`; `_headers` con CORS y CSP `Report-Only` | Un build del demo ancla un release real en Sepolia; `verify` da `OK` y da `FAIL` al alterar un asset o el HTML |
-| 4 | Verificación continua y escáner | `watch`, Action fijada por SHA, `RUNBOOK.md`; escáner web con los cinco chequeos | Llega una alerta de prueba por webhook; el escáner audita el demo y se verifica a sí mismo |
+| 4 | Verificación continua y plataforma web | `watch`, Action fijada por SHA, `RUNBOOK.md`; plataforma web con verificador, ficha de proyecto, historial, assets, HTML y consola de administración | Llega una alerta de prueba por webhook; la plataforma audita el demo, coincide con el CLI y se verifica a sí misma |
 | 5 | Defensa en profundidad | `verify --browser`, `sw-verifier` (modos report y strict), `watch` multi-vantage | Un chunk dinámico alterado se detecta con `--browser`; el SW en strict bloquea un asset alterado; una divergencia entre puntos emite `CLOAKING_SUSPECTED` |
 | 6 | Seguridad y cierre | Echidna (y Halmos si hay tiempo), provenance en npm, despliegue en mainnet, `SECURITY_REVIEW.md`, `THREAT_MODEL.md` final, README | El demo corre en mainnet con dogfooding; el informe lista hallazgos propios con su corrección y prueba |
 
 **Corte bootcamp: semanas 1 a 4 más un frontend mínimo (\~60 h).** Es un entregable completo y presentable para el proyecto final del Ethereum Developer Bootcamp de Alchemy University; las semanas 5 y 6 quedan como mejora posterior.
 
-- **Incluye:** contrato con fuzz e invariantes desplegado en testnet, `core`, CLI (`build`, `anchor`, `verify`), `watch` con Action, escáner web, y una página mínima con wagmi para `registerProject` y `anchorRelease` firmando con wallet (\~1 día, dentro de la semana 4).
+- **Incluye:** contrato con fuzz e invariantes desplegado en testnet, `core`, CLI (`build`, `anchor`, `verify`), `watch` con Action y la plataforma web (verificador, ficha de proyecto, historial, assets, HTML y consola wagmi para `registerProject`, `anchorRelease`, `confirmRelease` y `revokeRelease`).
 - **Se pospone:** `verify --browser`, Service Worker verificador, multi-vantage, Echidna y Halmos, provenance en npm y mainnet.
 - **Para el envío:** README con el problema que resuelve, `THREAT_MODEL.md` con las filas de las semanas 5 y 6 marcadas como "planificado", y la demo de 10 minutos sin el paso del chunk dinámico.
 - **Antes de empezar:** revisar en el curso los requisitos vigentes del proyecto final y ajustar este corte si piden algo distinto.
 
-**Orden de recorte si hay atraso:** primero Halmos, luego la VM de multi-vantage, luego el modo strict del Service Worker, luego el escáner web. No se recorta contrato, `core`, CLI, `watch` ni modelo de amenazas.
+**Orden de recorte si hay atraso:** primero Halmos, luego la VM de multi-vantage, luego el modo strict del Service Worker, luego la consola de administración de la plataforma (la vista de revisión se mantiene). No se recorta contrato, `core`, CLI, `watch` ni modelo de amenazas.
 
 **Demo para entrevista (10 minutos):** desplegar el demo y anclar el release; alterar a mano un asset, el `index.html` y un chunk dinámico y mostrar el `FAIL` de cada uno; mostrar la alerta de `watch`; revocar el release y mostrar el fallback; activar `requireConfirmation` y mostrar que un anclaje del deployer queda sin confirmar. Cierra con las filas "No" del modelo de amenazas, dichas en voz alta.
 
@@ -341,7 +392,7 @@ Lo que sigue queda fuera a propósito, aun con 6 semanas; cada punto tiene su ra
 **Para una v2:**
 
 - **Validación DNSSEC local:** implica validar la cadena de firmas dentro de `core`; el bit `AD` del resolutor se documenta como afirmación, no como prueba.
-- **Dashboard de admin con wagmi:** `cast send` y la interfaz de Basescan cubren todas las funciones del admin.
+- **Indexación global de proyectos:** un sitio estático no puede enumerar todos los proyectos ni buscar por admin; eso exige un indexador que escuche `ProjectRegistered`. En v1 la plataforma trabaja por dominio o por URL con `chainId` + `registry` + `projectId`.
 - **Extensión de navegador verificadora:** extiende el Service Worker a sitios que no lo instalaron, pero es otro producto.
 - **Soporte multi-cadena o L2 adicional:** el diseño ya incluye `chainId` en el manifiesto, pero el costo de pruebas se multiplica.
 - **Admin multisig por defecto (Safe):** se documenta como opción; el flujo de dos pasos y la hardware wallet bastan para el proyecto.

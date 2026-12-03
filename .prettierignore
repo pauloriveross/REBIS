@@ -10,3 +10,6 @@ docs/
 spec/
 Plan de Implementación Web Integrity Anchor (1).md
 *.png
+.opencode/
+graphify-out/
+AGENTS.md

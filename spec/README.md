@@ -100,4 +100,4 @@ Objetivo: congelar `contract-states.md`, `read-api.md`, `dns-txt.md`, `config.md
 
 ## 8. Estado de implementación
 
-A la fecha de esta versión no hay código en el repositorio. Los specs están en `0.1` y el orden de implementación es el de `docs/prerrequisitos.md` §4: primero el corte vertical de un asset, después el contrato completo y `core`.
+A la fecha de esta versión el repositorio contiene el esqueleto del monorepo (workspace de pnpm y contratos de Foundry), pero todavía no el contrato ni el CLI. Los specs están en `0.1` y el orden de implementación es el de `docs/prerrequisitos.md` §4: primero el corte vertical de un asset, después el contrato completo y `core`.

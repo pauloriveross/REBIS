@@ -2,7 +2,7 @@
 
 Destino en el repo: `spec/html-projection.md` · Versión 0.1 (borrador para revisar antes de la semana 2)
 
-Define exactamente qué se extrae de `index.html`, cómo se normaliza, cómo se ordena y cómo se hashea. `manifest-v2.md` §6 describe la idea; este documento fija la serialización que implementa `@rebis/core` y que ejecutan el CLI, el escáner y el Service Worker.
+Define exactamente qué se extrae de `index.html`, cómo se normaliza, cómo se ordena y cómo se hashea. `manifest-v2.md` §6 describe la idea; este documento fija la serialización que implementa `@rebis/core` y que ejecutan el CLI, la plataforma web y el Service Worker.
 
 ## 1. Entrada
 
