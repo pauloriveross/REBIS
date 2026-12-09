@@ -1,6 +1,5 @@
 // SPDX-License-Identifier: UNLICENSED
-pragma solidity 0.8.39;
-
+pragma solidity ^0.8.28;
 
 /// @title WebIntegrityRegistry
 /// @notice Anchors integrity manifests for static frontends and dApps.

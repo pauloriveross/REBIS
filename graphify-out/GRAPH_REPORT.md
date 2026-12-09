@@ -1,29 +1,34 @@
-# Graph Report - REBIS  (2026-12-03)
+# Graph Report - REBIS  (2026-12-04)
 
 ## Corpus Check
-- 39 files · ~27,336 words
+- 41 files · ~29,111 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 15 file(s) not represented in the graph (top: (none) 14, .toml 1)
 
 ## Summary
-- 352 nodes · 348 edges · 33 communities (28 shown, 5 thin omitted)
+- 431 nodes · 477 edges · 36 communities (31 shown, 5 thin omitted)
 - Extraction: 100% EXTRACTED · 0% INFERRED · 0% AMBIGUOUS
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `30447709`
+- Built from commit: `3d7be1b8`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
 ## Community Hubs (Navigation)
-- scripts
+- WebIntegrityRegistry
 - Especificación del contrato: estados y transiciones
-- sw-verifier/tsconfig.json
+- WebIntegrityRegistry
 - compilerOptions
 - package.json
 - Plan de Implementación: REBIS (Web Integrity Anchor)
+- Especificación de la salida del CLI y de los estados de `verify`
+- Project
+- ProjectView
+- Prerrequisitos y riesgos (sección nueva para el plan)
 - 3. Campos
 - API de lectura del contrato y resolución del proyecto
+- Release
 - cli/package.json
 - Proyección de seguridad del HTML
 - sw-verifier/package.json
@@ -44,20 +49,18 @@
 - AGENTS.md
 - ADR 0007: `adminOriginal` en storage (rechazada)
 - spec/README.md
-- Especificaciones de REBIS
-- REBIS
 
 ## God Nodes (most connected - your core abstractions)
-1. `compilerOptions` - 15 edges
-2. `Plan de Implementación: REBIS (Web Integrity Anchor)` - 13 edges
-3. `Proyección de seguridad del HTML` - 12 edges
-4. `Artefactos de build y rutas canónicas` - 11 edges
-5. `Especificación del contrato: estados y transiciones` - 11 edges
-6. `Especificación del manifiesto v2 y de `integrity.config.json`` - 11 edges
-7. `API de lectura del contrato y resolución del proyecto` - 11 edges
-8. `scripts` - 10 edges
-9. `Toolchain y workspace de REBIS` - 9 edges
-10. `Especificaciones de REBIS` - 9 edges
+1. `WebIntegrityRegistry` - 45 edges
+2. `compilerOptions` - 15 edges
+3. `_project()` - 14 edges
+4. `Plan de Implementación: REBIS (Web Integrity Anchor)` - 13 edges
+5. `WebIntegrityRegistry` - 12 edges
+6. `Proyección de seguridad del HTML` - 12 edges
+7. `Especificación del contrato: estados y transiciones` - 11 edges
+8. `API de lectura del contrato y resolución del proyecto` - 11 edges
+9. `Artefactos de build y rutas canónicas` - 11 edges
+10. `Especificación del manifiesto v2 y de `integrity.config.json`` - 11 edges
 
 ## Surprising Connections (you probably didn't know these)
 - None detected - all connections are within the same source files.
@@ -65,31 +68,47 @@
 ## Import Cycles
 - None detected.
 
-## Communities (33 total, 5 thin omitted)
+## Communities (36 total, 5 thin omitted)
 
-### Community 0 - "scripts"
-Cohesion: 0.20
-Nodes (10): scripts, build, forge:coverage, forge:test, format, lint, rebis, test (+2 more)
+### Community 0 - "WebIntegrityRegistry"
+Cohesion: 0.11
+Nodes (42): WebIntegrityRegistry, AlreadyConfirmed, AlreadyRevoked, IndexOutOfRange, InvalidDomain, InvalidVersion, NoPendingAdmin, NoRelease (+34 more)
 
 ### Community 1 - "Especificación del contrato: estados y transiciones"
 Cohesion: 0.18
 Nodes (11): 10. Decisiones abiertas, 1. Convenciones, 2. Estados de un release, 3. Quién ancla y con qué estado inicial, 4. Punteros `latest` y `latestConfirmed`, 5. Funciones, 6. Errores personalizados, 7. Casos borde y decisiones (+3 more)
 
-### Community 2 - "sw-verifier/tsconfig.json"
-Cohesion: 0.29
-Nodes (6): compilerOptions, lib, outDir, rootDir, extends, include
+### Community 2 - "WebIntegrityRegistry"
+Cohesion: 0.12
+Nodes (10): WebIntegrityRegistry, ProjectRegistered, ReleasedAnchored, admin, deployer, DOMAIN, MANIFEST_HASH, nextAdmin (+2 more)
 
 ### Community 3 - "compilerOptions"
-Cohesion: 0.07
-Nodes (25): compilerOptions, outDir, rootDir, extends, include, compilerOptions, outDir, rootDir (+17 more)
+Cohesion: 0.06
+Nodes (31): compilerOptions, outDir, rootDir, extends, include, compilerOptions, outDir, rootDir (+23 more)
 
 ### Community 4 - "package.json"
-Cohesion: 0.12
-Nodes (20): description, devDependencies, prettier@^3.0.0, tsup@^8.0.0, @types/node@^24.0.0, typescript@^5.9.0, vitest@^3.0.0, engines (+12 more)
+Cohesion: 0.08
+Nodes (30): description, devDependencies, prettier@^3.0.0, tsup@^8.0.0, @types/node@^24.0.0, typescript@^5.9.0, vitest@^3.0.0, engines (+22 more)
 
 ### Community 5 - "Plan de Implementación: REBIS (Web Integrity Anchor)"
 Cohesion: 0.06
 Nodes (35): 10. Cronograma de 6 semanas, 11. Fuera de alcance y decisiones descartadas, 1. Alcance, principios y supuestos, 2. Arquitectura del monorepo, 3. Fase 1: contrato `WebIntegrityRegistry`, 4. Fase 2: `core` y CLI (`build`, `anchor`, `verify`), 5. Fase 3: verificación continua, Action y runbook, 6. Fase 4: plataforma web de verificación y revisión (+27 more)
+
+### Community 6 - "Especificación de la salida del CLI y de los estados de `verify`"
+Cohesion: 0.22
+Nodes (9): 1. Estados, 2. Códigos de salida, 3. Tabla de decisión por chequeo, 4. Formato JSON (`--json`), 5. Finalidad y lectura de la cadena, 6. Política de alertas de `watch`, 7. Códigos de `build`, `anchor` y `watch`, 8. Decisiones abiertas (+1 more)
+
+### Community 7 - "Project"
+Cohesion: 0.25
+Nodes (8): Project, admin, deployer, latest, latestConfirmed, pendingAdmin, releaseCount, requireConfirmation
+
+### Community 8 - "ProjectView"
+Cohesion: 0.25
+Nodes (8): ProjectView, admin, deployer, latest, latestConfirmed, pendingAdmin, releaseCount, requireConfirmation
+
+### Community 9 - "Prerrequisitos y riesgos (sección nueva para el plan)"
+Cohesion: 0.25
+Nodes (8): 1. Semana 0 (unas 10 horas), 2. Logística que bloquea el avance, 3. Spikes técnicos, 4. Corte vertical mínimo (de punta a punta), 5. Cambios propuestos al plan, 6. Estructura de carpetas actualizada, 7. Gestión del alcance, Prerrequisitos y riesgos (sección nueva para el plan)
 
 ### Community 10 - "3. Campos"
 Cohesion: 0.12
@@ -98,6 +117,10 @@ Nodes (16): 1. Nombre, ubicación y precedencia, 2. Ejemplo completo, 3.1 Identi
 ### Community 11 - "API de lectura del contrato y resolución del proyecto"
 Cohesion: 0.12
 Nodes (16): 10. Decisiones abiertas, 1. Problema, 2. Storage, 3. Vistas, 4. Resolución paso a paso, 5. Lectura consistente entre dos RPC, 6. Eventos, 7.1 Archivo de estado (+8 more)
+
+### Community 12 - "Release"
+Cohesion: 0.40
+Nodes (5): Release, confirmed, manifestHash, revoked, timestamp
 
 ### Community 14 - "cli/package.json"
 Cohesion: 0.15
@@ -168,16 +191,8 @@ Cohesion: 0.25
 Nodes (7): ADR 0007: `adminOriginal` en storage (rechazada), Alternativas, Consecuencias, Contexto, Decisión, Por qué se rechaza, Propuesta rechazada
 
 ### Community 114 - "spec/README.md"
-Cohesion: 0.08
-Nodes (20): Datos, Plataforma web, Rutas previstas, 1. Semana 0 (unas 10 horas), 2. Logística que bloquea el avance, 3. Spikes técnicos, 4. Corte vertical mínimo (de punta a punta), 5. Cambios propuestos al plan (+12 more)
-
-### Community 117 - "Especificaciones de REBIS"
-Cohesion: 0.22
-Nodes (9): 1. Orden de autoridad, 2. Nombre y convenciones canónicas, 3. Índice, 4. Convenciones normativas, 5. Estados de un spec, 6. Decisiones abiertas consolidadas, 7. Cómo cambiar un spec, 8. Estado de implementación (+1 more)
-
-### Community 146 - "REBIS"
-Cohesion: 0.29
-Nodes (7): Comandos, Documentación, Estructura, Grafo de conocimiento (Graphify), Instalación de Foundry en Windows, REBIS, Requisitos
+Cohesion: 0.09
+Nodes (19): Datos, Plataforma web, Rutas previstas, Comandos, Documentación, Estructura, Grafo de conocimiento (Graphify), Instalación de Foundry en Windows (+11 more)
 
 ## Knowledge Gaps
 - **5 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
@@ -185,17 +200,17 @@ Nodes (7): Comandos, Documentación, Estructura, Grafo de conocimiento (Graphify
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `Plan de Implementación: REBIS (Web Integrity Anchor)` connect `Plan de Implementación: REBIS (Web Integrity Anchor)` to `spec/README.md`?**
-  _High betweenness centrality (0.097) - this node is a cross-community bridge._
-- **Should `compilerOptions` be split into smaller, more focused modules?**
-  _Cohesion score 0.07142857142857142 - nodes in this community are weakly interconnected._
 - **Why does `API de lectura del contrato y resolución del proyecto` connect `API de lectura del contrato y resolución del proyecto` to `spec/README.md`?**
-  _High betweenness centrality (0.046) - this node is a cross-community bridge._
-- **Should `package.json` be split into smaller, more focused modules?**
-  _Cohesion score 0.11904761904761904 - nodes in this community are weakly interconnected._
+  _High betweenness centrality (0.030) - this node is a cross-community bridge._
+- **Should `WebIntegrityRegistry` be split into smaller, more focused modules?**
+  _Cohesion score 0.10685249709639953 - nodes in this community are weakly interconnected._
 - **Why does `Configuración `integrity.config.json`` connect `3. Campos` to `spec/README.md`?**
-  _High betweenness centrality (0.045) - this node is a cross-community bridge._
-- **Should `Plan de Implementación: REBIS (Web Integrity Anchor)` be split into smaller, more focused modules?**
-  _Cohesion score 0.05714285714285714 - nodes in this community are weakly interconnected._
-- **Should `3. Campos` be split into smaller, more focused modules?**
+  _High betweenness centrality (0.030) - this node is a cross-community bridge._
+- **Should `WebIntegrityRegistry` be split into smaller, more focused modules?**
   _Cohesion score 0.125 - nodes in this community are weakly interconnected._
+- **Should `compilerOptions` be split into smaller, more focused modules?**
+  _Cohesion score 0.05714285714285714 - nodes in this community are weakly interconnected._
+- **Should `package.json` be split into smaller, more focused modules?**
+  _Cohesion score 0.07526881720430108 - nodes in this community are weakly interconnected._
+- **Should `Plan de Implementación: REBIS (Web Integrity Anchor)` be split into smaller, more focused modules?**
+  _Cohesion score 0.05555555555555555 - nodes in this community are weakly interconnected._
