@@ -1,41 +1,77 @@
 # REBIS
 
-Ancla de integridad para frontends estáticos y dApps. Publica un manifiesto firmado y verificable, lo ancla on-chain y detecta cuando el sitio servido deja de coincidir.
+Ancla de integridad para frontends estáticos y dApps. Publica un manifiesto verificable de cada release, lo ancla on-chain y permite detectar cuándo el sitio servido deja de coincidir con lo que se publicó.
 
-> Estado: contrato implementado con 46 tests y layout 3 + 2 verificado. CLI y plataforma web pendientes.
+No impide que un atacante comprometa el front: hace que la manipulación sea **detectable en minutos** y **revocable** de inmediato.
+
+## El problema
+
+Los contratos on-chain son inmutables y se auditan, pero el front con el que la gente firma es un sitio estático cualquiera. Quien lo altera consigue que el usuario firme una transacción maliciosa contra un contrato sano: BadgerDAO, Curve, Ledger Connect Kit y Polyfill.io siguieron ese patrón. En todos, el contrato estaba bien y cayó el front.
+
+## Cómo funciona
+
+```text
+build ──► deploy ──► anchor ──► verify / watch
+  │                     │              │
+genera el           registra el     compara el sitio
+manifiesto + SRI    hash on-chain   vivo contra el hash
+```
+
+1. **`build`** procesa `dist/`, inyecta SRI (SHA-384) y genera `sri-manifest.json`.
+2. **Deploy** del sitio (fuera de este proyecto).
+3. **`anchor`** registra el `manifestHash` en `WebIntegrityRegistry` (Base). Es no bloqueante: nunca rompe el pipeline.
+4. **`verify`** descarga el sitio vivo y compara hashes contra el release anclado.
+5. **`watch`** repite la verificación cada pocos minutos y alerta ante divergencias.
+
+El registro DNS **TXT `_webintegrity.<dominio>`** publica el `projectId` (no la wallet admin), así que rotar el admin no rompe la verificación.
+
+## Piezas
+
+| Pieza                   | Rol                                                                    |
+| ----------------------- | ---------------------------------------------------------------------- |
+| `contracts/`            | `WebIntegrityRegistry`: anclaje, confirmación y revocación de releases |
+| `packages/core/`        | JCS, SHA-384, normalización de dominio, `projectId` y proyección HTML  |
+| `packages/cli/`         | `build`, `anchor`, `verify` y `watch`                                  |
+| `packages/sw-verifier/` | Service Worker que verifica assets en runtime                          |
+| `apps/web/`             | Verificar sitios, revisar hashes, releases e historial                 |
+| `action/`               | GitHub Action que envuelve el CLI                                      |
+
+## El contrato
+
+`WebIntegrityRegistry` guarda solo lo necesario: **3 slots por proyecto** y **2 por release**.
+
+- `projectId = keccak256(abi.encode(domain, adminOriginal))`; se emite en `ProjectRegistered` y no se guarda, así el id sobrevive a la rotación del admin.
+- Cada release guarda `manifestHash`, timestamp y las banderas `confirmed`/`revoked`.
+- El **admin** ancla, confirma, revoca y rota el deployer; el **deployer** (llave de CI) solo ancla.
+- Con `requireConfirmation`, un release del deployer queda **sin confirmar** hasta que el admin lo apruebe.
+
+## Estados de `verify`
+
+| Estado    | Significado                                           |
+| --------- | ----------------------------------------------------- |
+| `OK`      | Todo coincide con el release anclado                  |
+| `WARN`    | Hay elementos permitidos por la configuración local   |
+| `PENDING` | Transición: ventana de gracia o release sin confirmar |
+| `ERROR`   | No se pudo comprobar (RPC, DNS, red, límites)         |
+| `FAIL`    | Evidencia de divergencia o manipulación               |
+
+El estado global es el peor de los chequeos (`FAIL` > `ERROR` > `PENDING` > `WARN` > `OK`).
+
+## Estado actual
+
+Contrato implementado con **46 tests** (0 fallos), **98.48% de líneas** y layout 3 + 2 verificado. Pendiente: fuzz/invariantes, `@rebis/core`, CLI, Service Worker y plataforma web.
 
 ## Documentación
 
-- [`spec/README.md`](spec/README.md): índice normativo de especificaciones.
-- [`spec/contract-states.md`](spec/contract-states.md): contrato `WebIntegrityRegistry`.
-- [`spec/read-api.md`](spec/read-api.md): resolución de proyecto y release.
+- [`spec/`](spec/README.md): contrato, manifiesto, DNS, configuración y salida del CLI.
 - [`docs/adr/`](docs/adr/): decisiones de arquitectura.
 - [`docs/TOOLCHAIN.md`](docs/TOOLCHAIN.md): versiones, workspace y CI.
-- [`docs/prerrequisitos.md`](docs/prerrequisitos.md): logística y orden de implementación.
-- [`apps/web/README.md`](apps/web/README.md): plataforma web de verificación y revisión.
+- [`apps/web/README.md`](apps/web/README.md): alcance de la plataforma web.
 - [`Plan de Implementación Web Integrity Anchor (1).md`](<Plan de Implementación Web Integrity Anchor (1).md>): plan de 6 semanas.
 
-## Estructura
+## Desarrollo
 
-```text
-contracts/          Foundry: WebIntegrityRegistry
-packages/core/      @rebis/core
-packages/cli/       @rebis/cli
-packages/sw-verifier/
-apps/web/
-action/
-spec/
-docs/
-```
-
-## Requisitos
-
-- Node `24.14.0` (`.nvmrc`)
-- pnpm `11.5.3`
-- Foundry `1.10.1` (`forge`, `cast`, `anvil` en el `PATH`)
-- solc `0.8.28` (lo descarga Foundry)
-
-## Comandos
+Requisitos: Node `24.14.0`, pnpm `11.5.3`, Foundry `1.10.1` y solc `0.8.28`.
 
 ```bash
 pnpm install
@@ -46,31 +82,4 @@ pnpm build
 pnpm forge:test
 ```
 
-## Grafo de conocimiento (Graphify)
-
-El repo incluye una integración project-scoped de [Graphify](https://github.com/Graphify-Labs/graphify) para OpenCode: el skill en `.opencode/skills/graphify`, el plugin en `.opencode/plugins/graphify.js`, las reglas en `AGENTS.md` y el grafo en `graphify-out/`.
-
-```bash
-# Instalación (Python 3.14 + uv). El extra de Solidity indexa contracts/.
-uv tool install "graphifyy[solidity]"
-graphify install --project --platform opencode
-
-# Uso diario
-graphify update .                     # AST-only, sin coste de API
-graphify query "¿cómo se calcula el projectId?"
-graphify path "build" "manifestHash"
-graphify explain "WebIntegrityRegistry"
-```
-
-`.graphifyignore` excluye dependencias y artefactos (`contracts/lib`, `contracts/out`, `node_modules`, `dist`). `graphify-out/graph.json`, `graph.html`, `GRAPH_REPORT.md` y `manifest.json` se versionan; la caché y el estado de build se ignoran. La versión usada es Graphify `0.9.125`.
-
-## Instalación de Foundry en Windows
-
-El repo usa el binario nativo de Foundry. Si `forge --version` falla:
-
-```powershell
-# Descargar el release oficial y verificar el SHA-256 antes de extraer.
-# https://github.com/foundry-rs/foundry/releases
-```
-
-La instalación usada en este equipo quedó en `%USERPROFILE%\.foundry\bin`.
+El repo incluye [Graphify](https://github.com/Graphify-Labs/graphify) project-scoped para OpenCode, con el grafo en `graphify-out/` y las reglas en `AGENTS.md`.
