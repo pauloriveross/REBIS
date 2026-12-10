@@ -74,7 +74,7 @@ contract WebIntegrityRegistryTest is Test {
         registry.registerProject(DOMAIN, deployer, false);
     }
 
-     function testRegisterProjectRejectsUppercaseDomain() public {
+    function testRegisterProjectRejectsUppercaseDomain() public {
         vm.expectRevert(WebIntegrityRegistry.InvalidDomain.selector);
         registry.registerProject("Demo.rebis.xyz", deployer, false);
     }
@@ -680,7 +680,11 @@ contract WebIntegrityRegistryTest is Test {
     // Helpers
     // -------------------------------------------------------------------------
 
-    function _deriveId(string memory domain, address originalAdmin) internal pure returns (bytes32) {
+    function _deriveId(string memory domain, address originalAdmin)
+        internal
+        pure
+        returns (bytes32)
+    {
         return keccak256(abi.encode(domain, originalAdmin));
     }
 
@@ -705,12 +709,9 @@ contract WebIntegrityRegistryTest is Test {
         registry.anchorRelease(id, manifestHash, version);
     }
 
-    function _anchorAs(
-        address caller,
-        bytes32 id,
-        bytes32 manifestHash,
-        string memory version
-    ) internal {
+    function _anchorAs(address caller, bytes32 id, bytes32 manifestHash, string memory version)
+        internal
+    {
         vm.prank(caller);
         registry.anchorRelease(id, manifestHash, version);
     }
@@ -735,40 +736,4 @@ contract WebIntegrityRegistryTest is Test {
         }
     }
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 

@@ -54,8 +54,7 @@ contract WebIntegrityRegistryStorageLayoutTest is Test {
         vm.prank(admin);
         registry.anchorRelease(id, HASH_0, "v1");
 
-        uint256 packedProject = uint256(uint160(admin))
-            | (uint256(1) << 160) // releaseCount
+        uint256 packedProject = uint256(uint160(admin)) | (uint256(1) << 160) // releaseCount
             | (uint256(1) << 192) // latest
             | (uint256(1) << 224); // latestConfirmed
 
@@ -65,12 +64,13 @@ contract WebIntegrityRegistryStorageLayoutTest is Test {
             uint256(uint160(deployer)) | (uint256(1) << 160)
         );
         assertEq(
-            uint256(vm.load(address(registry), bytes32(base + 2))),
-            uint256(uint160(nextAdmin))
+            uint256(vm.load(address(registry), bytes32(base + 2))), uint256(uint160(nextAdmin))
         );
 
         // Every Project field is now non-zero. A fourth slot means the layout grew.
-        assertEq(uint256(vm.load(address(registry), bytes32(base + 3))), 0, "project uses a fourth slot");
+        assertEq(
+            uint256(vm.load(address(registry), bytes32(base + 3))), 0, "project uses a fourth slot"
+        );
     }
 
     function testReleasePacksIntoTwoSlots() public {

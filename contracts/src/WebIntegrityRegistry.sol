@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: UNLICENSED
-pragma solidity ^0.8.28;
+pragma solidity 0.8.28;
 
 /// @title WebIntegrityRegistry
 /// @notice Anchors integrity manifests for static frontends and dApps.
@@ -7,7 +7,7 @@ pragma solidity ^0.8.28;
 ///      release hashes, and the latest pointers. Domains, versions, and the
 ///      original admin travel in events, not in storage.
 contract WebIntegrityRegistry {
-     // -------------------------------------------------------------------------
+    // -------------------------------------------------------------------------
     // Types
     // -------------------------------------------------------------------------
 
@@ -41,7 +41,7 @@ contract WebIntegrityRegistry {
         uint32 latestConfirmed;
     }
 
-     // -------------------------------------------------------------------------
+    // -------------------------------------------------------------------------
     // Storage
     // -------------------------------------------------------------------------
 
@@ -51,7 +51,7 @@ contract WebIntegrityRegistry {
     /// @dev projectId => append-only release list.
     mapping(bytes32 id => Release[] releases) private _releases;
 
-     // -------------------------------------------------------------------------
+    // -------------------------------------------------------------------------
     // Events
     // -------------------------------------------------------------------------
 
@@ -82,29 +82,21 @@ contract WebIntegrityRegistry {
 
     /// @notice Emitted when the deployer key is rotated or disabled.
     event DeployerChanged(
-        bytes32 indexed id,
-        address indexed oldDeployer,
-        address indexed newDeployer
+        bytes32 indexed id, address indexed oldDeployer, address indexed newDeployer
     );
 
     /// @notice Emitted when a new admin proposal replaces the previous one.
     event AdminProposed(
-        bytes32 indexed id,
-        address indexed currentAdmin,
-        address indexed pendingAdmin
+        bytes32 indexed id, address indexed currentAdmin, address indexed pendingAdmin
     );
 
     /// @notice Emitted when the pending admin accepts the role.
-    event AdminAccepted(
-        bytes32 indexed id,
-        address indexed oldAdmin,
-        address indexed newAdmin
-    );
+    event AdminAccepted(bytes32 indexed id, address indexed oldAdmin, address indexed newAdmin);
 
     /// @notice Emitted when confirmation mode changes.
     event ConfirmationModeChanged(bytes32 indexed id, bool requireConfirmation);
 
-     // -------------------------------------------------------------------------
+    // -------------------------------------------------------------------------
     // Errors
     // -------------------------------------------------------------------------
 
@@ -132,11 +124,9 @@ contract WebIntegrityRegistry {
     /// @param domain Lowercase domain without a trailing dot.
     /// @param deployer Address allowed to anchor releases; zero disables it.
     /// @param requireConfirmation Whether deployer releases start unconfirmed.
-    function registerProject(
-        string calldata domain,
-        address deployer,
-        bool requireConfirmation
-    ) external {
+    function registerProject(string calldata domain, address deployer, bool requireConfirmation)
+        external
+    {
         _validateDomain(domain);
 
         bytes32 id = keccak256(abi.encode(domain, msg.sender));
@@ -219,16 +209,11 @@ contract WebIntegrityRegistry {
     ///      pipeline becomes visible to `verify` and `watch`.
     /// @param manifestHash Hash of the canonical manifest; cannot be zero.
     /// @param version Informational version string; at most 64 bytes.
-    function anchorRelease(
-        bytes32 id,
-        bytes32 manifestHash,
-        string calldata version
-    ) external {
+    function anchorRelease(bytes32 id, bytes32 manifestHash, string calldata version) external {
         Project storage project = _project(id);
 
         bool isAdmin = msg.sender == project.admin;
-        bool isDeployer =
-            project.deployer != address(0) && msg.sender == project.deployer;
+        bool isDeployer = project.deployer != address(0) && msg.sender == project.deployer;
         if (!isAdmin && !isDeployer) revert NotAuthorized();
 
         if (manifestHash == 0) revert ZeroHash();
@@ -240,6 +225,8 @@ contract WebIntegrityRegistry {
         _releases[id].push(
             Release({
                 manifestHash: manifestHash,
+                // uint64 is safe for block.timestamp for the foreseeable future.
+                // forge-lint: disable-next-line(unsafe-typecast)
                 timestamp: uint64(block.timestamp),
                 revoked: false,
                 confirmed: confirmed
@@ -274,7 +261,6 @@ contract WebIntegrityRegistry {
 
         emit ReleaseConfirmed(id, index);
     }
-
 
     /// @notice Revokes a single release.
     /// @dev Reverts if the release is already revoked.
@@ -325,7 +311,7 @@ contract WebIntegrityRegistry {
         }
     }
 
-     // -------------------------------------------------------------------------
+    // -------------------------------------------------------------------------
     // Views
     // -------------------------------------------------------------------------
 
@@ -333,16 +319,15 @@ contract WebIntegrityRegistry {
     function getProject(bytes32 id) external view returns (ProjectView memory) {
         Project storage project = _project(id);
 
-        return
-            ProjectView({
-                admin: project.admin,
-                deployer: project.deployer,
-                pendingAdmin: project.pendingAdmin,
-                requireConfirmation: project.requireConfirmation,
-                releaseCount: project.releaseCount,
-                latest: project.latest,
-                latestConfirmed: project.latestConfirmed
-            });
+        return ProjectView({
+            admin: project.admin,
+            deployer: project.deployer,
+            pendingAdmin: project.pendingAdmin,
+            requireConfirmation: project.requireConfirmation,
+            releaseCount: project.releaseCount,
+            latest: project.latest,
+            latestConfirmed: project.latestConfirmed
+        });
     }
 
     /// @notice Returns a release by zero-based index.
@@ -367,9 +352,11 @@ contract WebIntegrityRegistry {
     /// @notice Returns the latest confirmed and non-revoked release.
     /// @return index Zero-based index of the release.
     /// @return release Release data.
-    function getLatestConfirmed(
-        bytes32 id
-    ) external view returns (uint32 index, Release memory release) {
+    function getLatestConfirmed(bytes32 id)
+        external
+        view
+        returns (uint32 index, Release memory release)
+    {
         Project storage project = _project(id);
         if (project.latestConfirmed == 0) revert NoRelease();
 
@@ -401,18 +388,21 @@ contract WebIntegrityRegistry {
             revert InvalidDomain();
         }
 
+        bool hasUppercase = false;
         for (uint256 i = 0; i < length; ++i) {
             uint8 char = uint8(raw[i]);
-            if (char >= 0x41 && char <= 0x5a) revert InvalidDomain();
+            if (char >= 0x41 && char <= 0x5a) {
+                hasUppercase = true;
+                break;
+            }
         }
+
+        if (hasUppercase) revert InvalidDomain();
     }
 
     /// @dev Returns the pointer of the newest non-revoked release below
     ///      `before`, or zero if there is none.
-    function _latestActiveBefore(
-        bytes32 id,
-        uint32 before
-    ) private view returns (uint32) {
+    function _latestActiveBefore(bytes32 id, uint32 before) private view returns (uint32) {
         uint32 index = before;
         while (index > 0) {
             unchecked {
@@ -425,10 +415,7 @@ contract WebIntegrityRegistry {
 
     /// @dev Returns the pointer of the newest confirmed and non-revoked release
     ///      below `before`, or zero if there is none.
-    function _latestConfirmedBefore(
-        bytes32 id,
-        uint32 before
-    ) private view returns (uint32) {
+    function _latestConfirmedBefore(bytes32 id, uint32 before) private view returns (uint32) {
         uint32 index = before;
         while (index > 0) {
             unchecked {
@@ -441,12 +428,7 @@ contract WebIntegrityRegistry {
     }
 
     /// @dev True when a one-based pointer falls inside the zero-based range.
-    function _pointerInRange(
-        uint32 pointer,
-        uint32 from,
-        uint32 to
-    ) private pure returns (bool) {
+    function _pointerInRange(uint32 pointer, uint32 from, uint32 to) private pure returns (bool) {
         return pointer > from && pointer <= to + 1;
     }
-
 }

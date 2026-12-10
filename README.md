@@ -2,7 +2,7 @@
 
 Ancla de integridad para frontends estáticos y dApps. Publica un manifiesto firmado y verificable, lo ancla on-chain y detecta cuando el sitio servido deja de coincidir.
 
-> Estado: esqueleto del monorepo. Contrato, CLI y plataforma web aún no están implementados.
+> Estado: contrato implementado con 46 tests y layout 3 + 2 verificado. CLI y plataforma web pendientes.
 
 ## Documentación
 
