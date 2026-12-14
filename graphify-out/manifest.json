@@ -252,15 +252,27 @@
     "semantic_hash": ""
   },
   "contracts/test/unit/WebIntegrityRegistry.t.sol": {
-    "mtime": 1796931797.7058363,
-    "seen": 1796931880.3899655,
-    "ast_hash": "8e384d6c519482960a36c6a2a98a911c",
+    "mtime": 1797257482.63161,
+    "seen": 1797261737.4839282,
+    "ast_hash": "ab764a72b4ac573b5630968ddd4fa6f6",
     "semantic_hash": ""
   },
   "contracts/test/unit/StorageLayout.t.sol": {
     "mtime": 1796931797.7048318,
     "seen": 1796931880.3899639,
     "ast_hash": "9e618607cd75f4859ca082998f85e43b",
+    "semantic_hash": ""
+  },
+  "contracts/test/fuzz/WebIntegrityRegistry.fuzz.t.sol": {
+    "mtime": 1797260245.4806798,
+    "seen": 1797261737.4839234,
+    "ast_hash": "a09712f9d2b3f6ed73f3502dc5a5472f",
+    "semantic_hash": ""
+  },
+  "contracts/test/invariant/WebIntegrityRegistry.invariant.t.sol": {
+    "mtime": 1797260588.1258168,
+    "seen": 1797261737.4839253,
+    "ast_hash": "d41d8cd98f00b204e9800998ecf8427e",
     "semantic_hash": ""
   }
 }
