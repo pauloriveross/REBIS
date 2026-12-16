@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#eaf7fc" />
+    <meta
+      name="description"
+      content="Consulta el registro público de integridad de un dominio con REBIS."
+    />
+    <title>REBIS | Registro de integridad web</title>
+    <style>
+      body {
+        margin: 0;
+        background: #eaf7fc;
+      }
+      .startup {
+        min-height: 100vh;
+        color: #082f47;
+        font-family: 'Avenir Next', Avenir, 'Segoe UI', sans-serif;
+      }
+      .startup-inner {
+        width: min(90%, 76rem);
+        margin-inline: auto;
+      }
+      .startup-brand {
+        display: flex;
+        align-items: center;
+        min-height: 4.625rem;
+        font-size: 1.25rem;
+        font-weight: 800;
+        letter-spacing: 0.035em;
+      }
+      .startup-hero {
+        background: #075378;
+        color: #eaf7fc;
+      }
+      .startup-grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1.14fr) minmax(0, 1fr);
+        align-items: center;
+        gap: clamp(2rem, 6vw, 6rem);
+        padding-block: clamp(3rem, 6vw, 5.75rem);
+      }
+      .startup-label {
+        margin: 0 0 1.25rem;
+      }
+      .startup-title,
+      .startup-field,
+      .startup-card {
+        display: block;
+        border-radius: 0.3rem;
+        background: #d7eef8;
+      }
+      .startup-title {
+        width: 70%;
+        height: clamp(2rem, 6vw, 4.5rem);
+        opacity: 0.45;
+      }
+      .startup-field {
+        width: 90%;
+        height: 3rem;
+        margin-top: 1.5rem;
+        opacity: 0.7;
+      }
+      .startup-card {
+        height: clamp(12rem, 24vw, 17rem);
+      }
+      @media (max-width: 45rem) {
+        .startup-brand {
+          min-height: 4rem;
+          font-size: 1rem;
+        }
+        .startup-grid {
+          grid-template-columns: minmax(0, 1fr);
+          padding-block: 2.5rem;
+        }
+      }
+    </style>
+    <noscript>
+      <style>
+        .startup {
+          display: none;
+        }
+      </style>
+    </noscript>
+  </head>
+  <body>
+    <div id="root">
+      <div class="startup">
+        <header class="startup-inner startup-brand">REBIS</header>
+        <main class="startup-hero">
+          <div class="startup-inner startup-grid">
+            <div>
+              <p class="startup-label" role="status">Cargando REBIS…</p>
+              <span class="startup-title" aria-hidden="true"></span>
+              <span class="startup-field" aria-hidden="true"></span>
+            </div>
+            <div class="startup-card" aria-hidden="true"></div>
+          </div>
+        </main>
+      </div>
+    </div>
+    <noscript>Activa JavaScript para consultar un dominio con REBIS.</noscript>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
