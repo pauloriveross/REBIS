@@ -17,6 +17,7 @@
   --uncertain: #844400;
   --gutter: clamp(1.125rem, 5vw, 4.5rem);
   --header-height: 4.625rem;
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   scroll-padding-block-start: calc(var(--header-height) + 1rem);
 }
 
@@ -72,6 +73,19 @@ code,
   box-shadow: 0 1px 0 var(--rule);
 }
 
+.site-header::after {
+  position: absolute;
+  inset: 100% 0 auto;
+  height: 0.65rem;
+  background: linear-gradient(#082f4726, transparent);
+  opacity: 0;
+  pointer-events: none;
+  content: '';
+}
+.site-header--scrolled::after {
+  opacity: 1;
+}
+
 .header,
 footer {
   display: flex;
@@ -99,10 +113,14 @@ footer {
   display: flex;
   gap: clamp(1rem, 3vw, 2rem);
 }
-.header nav a {
+.header nav a,
+.result-link,
+.result-actions a {
   display: inline-flex;
   align-items: center;
   min-height: 2.75rem;
+}
+.header nav a {
   font-size: 0.9rem;
   font-weight: 650;
   text-decoration-color: transparent;
@@ -217,9 +235,6 @@ button:disabled {
   font-weight: 700;
 }
 .result-link {
-  display: inline-flex;
-  align-items: center;
-  min-height: 2.75rem;
   margin-top: 0.25rem;
   color: var(--aqua-green);
   font-weight: 700;
@@ -232,11 +247,29 @@ button:disabled {
   border-radius: 0.3rem;
 }
 .comparison figcaption {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.25rem 0.75rem;
   border-bottom: 1px solid var(--rule);
   padding-bottom: 0.7rem;
   color: var(--muted);
   font-size: 0.8rem;
   font-weight: 650;
+}
+.comparison .comparison-toggle {
+  display: none;
+  min-height: 1.75rem;
+  padding: 0.15rem 0;
+  border: 0;
+  background: transparent;
+  color: var(--ocean-deep);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+.comparison-toggle:focus-visible {
+  outline-color: var(--ocean);
 }
 .comparison-art {
   display: grid;
@@ -322,6 +355,97 @@ h2 {
 }
 
 @media (prefers-reduced-motion: no-preference) {
+  :root {
+    scroll-behavior: smooth;
+  }
+
+  .site-header::after {
+    transition: opacity 150ms var(--ease-out);
+  }
+
+  .result--loading {
+    animation: result-fade 180ms var(--ease-out);
+  }
+
+  .result--revealed {
+    animation: result-fade 260ms var(--ease-out);
+  }
+
+  .result--revealed .result-status::before {
+    animation: result-highlight 250ms var(--ease-out) 50ms backwards;
+  }
+
+  .hero button:not(.comparison-toggle) {
+    transition: transform 160ms var(--ease-out);
+  }
+
+  .hero button:active:not(:disabled, :focus-visible, .comparison-toggle) {
+    transform: scale(0.97);
+  }
+
+  .comparison .comparison-toggle {
+    display: inline-flex;
+  }
+
+  .comparison .fingerprint,
+  .comparison > p svg {
+    animation-duration: 2400ms;
+    animation-timing-function: var(--ease-out);
+    animation-iteration-count: infinite;
+  }
+
+  .fingerprint {
+    animation-name: first-imprint;
+  }
+  .imprint + .imprint .fingerprint {
+    animation-name: second-imprint;
+  }
+  .comparison > p svg {
+    animation-name: imprint-match;
+  }
+  .comparison[data-paused='true'] .fingerprint,
+  .comparison[data-paused='true'] > p svg {
+    animation-play-state: paused;
+  }
+
+  /* Each mark starts after the previous one reaches full opacity. */
+  @keyframes first-imprint {
+    0%,
+    100% {
+      opacity: 0.45;
+      transform: scale(0.95);
+    }
+    17.5%,
+    87.5% {
+      opacity: 1;
+      transform: scale(1);
+    }
+  }
+  @keyframes second-imprint {
+    0%,
+    17.5%,
+    100% {
+      opacity: 0.45;
+      transform: scale(0.95);
+    }
+    35%,
+    87.5% {
+      opacity: 1;
+      transform: scale(1);
+    }
+  }
+  @keyframes imprint-match {
+    0%,
+    35%,
+    100% {
+      opacity: 0.45;
+    }
+    40%,
+    87.5% {
+      opacity: 1;
+    }
+  }
+
   .checks--revealed {
     animation: checks-reveal 360ms cubic-bezier(0.16, 1, 0.3, 1);
   }
@@ -331,10 +455,22 @@ h2 {
       opacity: 0.6;
       transform: translateY(0.65rem);
     }
-    to {
-      opacity: 1;
-      transform: translateY(0);
-    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .result--revealed {
+    animation: result-fade 125ms var(--ease-out);
+  }
+
+  .fingerprint {
+    animation: imprint-fade 125ms var(--ease-out);
+  }
+}
+
+@keyframes imprint-fade {
+  from {
+    opacity: 0.7;
   }
 }
 
@@ -381,6 +517,33 @@ h3 {
 .result > div:first-child {
   min-width: 0;
 }
+.result-status {
+  position: relative;
+  isolation: isolate;
+  display: inline-block;
+  padding: 0.2rem 0.45rem;
+  border-radius: 0.2rem;
+  background: color-mix(in srgb, currentColor 8%, transparent);
+}
+.result-status::before {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  border-radius: inherit;
+  background: currentColor;
+  opacity: 0;
+  content: '';
+}
+@keyframes result-fade {
+  from {
+    opacity: 0.75;
+  }
+}
+@keyframes result-highlight {
+  from {
+    opacity: 0.16;
+  }
+}
 .result--loading {
   display: block;
 }
@@ -409,26 +572,59 @@ h3 {
 .result p + p {
   margin-top: 0.25rem;
 }
-.result dl {
+.result dl,
+.route-details {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
+}
+.result dl {
   gap: 0.4rem 0.8rem;
   margin-top: 1rem;
   font-size: 0.9rem;
 }
-.result dt {
+.result dt,
+.route-details dt {
   font-weight: 700;
 }
-.result-actions {
+.result-actions,
+.route-links {
   display: flex;
-  align-items: center;
   flex-wrap: wrap;
+}
+.result-actions {
+  align-items: center;
   gap: 0.45rem 1rem;
 }
-.result-actions a {
-  display: inline-flex;
-  align-items: center;
-  min-height: 2.75rem;
+.route-page {
+  min-height: 55vh;
+  padding-block: clamp(2.5rem, 6vw, 5rem);
+}
+.route-page h1 {
+  max-width: none;
+  margin-block: 0.5rem 1.25rem;
+  font-size: clamp(2rem, 5vw, 4rem);
+}
+.route-page p {
+  max-width: 62ch;
+  margin-block: 1rem;
+  color: var(--muted);
+}
+.route-details {
+  gap: 0.5rem 1rem;
+  padding-block: 1rem;
+  border-block: 1px solid var(--rule);
+  overflow-wrap: anywhere;
+}
+.release-form {
+  max-width: 25rem;
+  margin-block: 1.5rem;
+}
+.release-form input {
+  border-color: var(--rule);
+}
+.route-links {
+  gap: 0.75rem 1.5rem;
+  margin-top: 1.5rem;
 }
 footer {
   border-top: 1px solid var(--rule);

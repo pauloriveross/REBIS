@@ -240,9 +240,9 @@
     "semantic_hash": ""
   },
   "apps/web/README.md": {
-    "mtime": 1797456999.777701,
-    "seen": 1797457499.465145,
-    "ast_hash": "125dd15f779b12e75e89f729eafd7ca9",
+    "mtime": 1797461406.1912467,
+    "seen": 1797461428.607719,
+    "ast_hash": "924591891969e6b3859af99dacf0f1ca",
     "semantic_hash": ""
   },
   "contracts/src/WebIntegrityRegistry.sol": {
@@ -288,9 +288,9 @@
     "semantic_hash": ""
   },
   "apps/web/src/main.tsx": {
-    "mtime": 1797458755.954544,
-    "seen": 1797458784.8667898,
-    "ast_hash": "837bb2cba6e362540da875775bfcff72",
+    "mtime": 1797461406.1582727,
+    "seen": 1797461428.607695,
+    "ast_hash": "31a3253faa1168f039622d12668d964f",
     "semantic_hash": ""
   },
   "apps/web/tsconfig.json": {
@@ -300,9 +300,9 @@
     "semantic_hash": ""
   },
   "apps/web/index.html": {
-    "mtime": 1797458762.8753886,
-    "seen": 1797458784.866814,
-    "ast_hash": "cbf4d61e73d603606739edb2fa6e55e2",
+    "mtime": 1797458792.6904674,
+    "seen": 1797460048.67501,
+    "ast_hash": "522e1cf332db87ef8d5c9b9228af93da",
     "semantic_hash": ""
   },
   "apps/web/.impeccable/surfaces/src-main-tsx.md": {
@@ -327,6 +327,18 @@
     "mtime": 1797458366.6314871,
     "seen": 1797458372.265773,
     "ast_hash": "8b5a36f1cc0e1aef25ffb06435ee2711",
+    "semantic_hash": ""
+  },
+  "apps/web/src/project-page.tsx": {
+    "mtime": 1797461406.1752129,
+    "seen": 1797461428.6076958,
+    "ast_hash": "9f431ebc78341bab5da942ff700d126c",
+    "semantic_hash": ""
+  },
+  "apps/web/src/routes.ts": {
+    "mtime": 1797461363.203739,
+    "seen": 1797461428.607697,
+    "ast_hash": "159556bc659759ab5bf98dfa28d96344",
     "semantic_hash": ""
   },
   "pnpm-lock.yaml": {

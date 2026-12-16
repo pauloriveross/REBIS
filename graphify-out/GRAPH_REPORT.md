@@ -1,17 +1,17 @@
 # Graph Report - REBIS  (2026-12-16)
 
 ## Corpus Check
-- 52 files · ~34,321 words
+- 54 files · ~35,402 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 17 file(s) not represented in the graph (top: (none) 15, .css 1, .toml 1)
 
 ## Summary
-- 596 nodes · 916 edges · 50 communities (43 shown, 7 thin omitted)
-- Extraction: 92% EXTRACTED · 8% INFERRED · 0% AMBIGUOUS · INFERRED: 77 edges (avg confidence: 0.95)
+- 613 nodes · 956 edges · 49 communities (42 shown, 7 thin omitted)
+- Extraction: 92% EXTRACTED · 8% INFERRED · 0% AMBIGUOUS · INFERRED: 79 edges (avg confidence: 0.95)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `8c1f8016`
+- Built from commit: `2f5fdece`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -25,9 +25,9 @@
 - main.tsx
 - compilerOptions
 - ProjectView
-- WebIntegrityRegistry
+- spec/README.md
 - 3. Campos
-- Rutas
+- WebIntegrityRegistry
 - sw-verifier/tsconfig.json
 - cli/package.json
 - Proyección de seguridad del HTML
@@ -41,27 +41,26 @@
 - Toolchain y workspace de REBIS
 - core/tsconfig.json
 - proposeAdmin
-- revokeRange
+- revokeRelease
 - Project
 - Product
-- Prerrequisitos y riesgos (sección nueva para el plan)
+- anchorRelease
 - ADR 0002: Sin Worker; el sitio emite CORS y el escáner consulta directo
 - ADR 0003: Proyección acotada del HTML en lugar de hashear el HTML crudo
-- ADR 0004: Confirmación de releases opcional y desactivada por defecto
+- ADR 0001: `projectId` derivado con el admin original
 - ADR 0005: Estado `ERROR` separado y política de alertas
 - ADR 0006: Rollback por reanclaje y semántica de `latest`
-- ADR 0001: `projectId` derivado con el admin original
-- 7. Fase 5: defensa en profundidad
+- 4. Fase 2: `core` y CLI (`build`, `anchor`, `verify`)
+- registerProject
 - Consulta de dominio e informe
-- anchorRelease
+- ADR 0004: Confirmación de releases opcional y desactivada por defecto
 - pnpm-workspace.yaml
 - .prettierrc.json
 - API de lectura del contrato y resolución del proyecto
 - action/README.md
 - AGENTS.md
 - Design System: REBIS
-- 4. Fase 2: `core` y CLI (`build`, `anchor`, `verify`)
-- spec/README.md
+- 6. Fase 4: plataforma web de verificación y revisión
 
 ## God Nodes (most connected - your core abstractions)
 1. `WebIntegrityRegistryTest` - 63 edges
@@ -80,29 +79,29 @@
   spec/read-api.md → contracts/src/WebIntegrityRegistry.sol
 - `Decisión` --references--> `registerProject()`  [INFERRED]
   docs/adr/adr-0001-project-id.md → contracts/src/WebIntegrityRegistry.sol
-- `1. Alcance, principios y supuestos` --references--> `revokeRange()`  [INFERRED]
+- `7. Casos borde y decisiones` --references--> `acceptAdmin()`  [INFERRED]
+  spec/contract-states.md → contracts/src/WebIntegrityRegistry.sol
+- `Comandos` --references--> `anchorRelease()`  [INFERRED]
   Plan de Implementación Web Integrity Anchor (1).md → contracts/src/WebIntegrityRegistry.sol
-- `Funciones` --references--> `revokeRange()`  [INFERRED]
-  Plan de Implementación Web Integrity Anchor (1).md → contracts/src/WebIntegrityRegistry.sol
-- `6. Decisiones abiertas consolidadas` --references--> `revokeRange()`  [INFERRED]
-  spec/README.md → contracts/src/WebIntegrityRegistry.sol
+- `Decisión` --references--> `confirmRelease()`  [INFERRED]
+  docs/adr/adr-0004-require-confirmation.md → contracts/src/WebIntegrityRegistry.sol
 
 ## Import Cycles
 - None detected.
 
-## Communities (50 total, 7 thin omitted)
+## Communities (49 total, 7 thin omitted)
 
 ### Community 0 - "WebIntegrityRegistryTest"
-Cohesion: 0.07
-Nodes (70): ProjectExists, ProjectRegistered, getLatest(), getLatestConfirmed(), getProject(), getRelease(), registerProject(), WebIntegrityRegistryTest (+62 more)
+Cohesion: 0.08
+Nodes (61): getLatest(), getProject(), getRelease(), _assertSameState(), WebIntegrityRegistryTest, ProjectRegistered, ReleaseAnchored, _anchor() (+53 more)
 
 ### Community 1 - "web/package.json"
 Cohesion: 0.12
-Nodes (20): dependencies, react@^19.2.0, react-dom@^19.2.0, devDependencies, @types/react@^19.2.0, @types/react-dom@^19.2.0, vite@^7.3.0, name (+12 more)
+Nodes (19): dependencies, react@^19.2.0, react-dom@^19.2.0, devDependencies, @types/react@^19.2.0, @types/react-dom@^19.2.0, vite@^7.3.0, name (+11 more)
 
 ### Community 2 - "WebIntegrityRegistryFuzzTest"
 Cohesion: 0.06
-Nodes (31): WebIntegrityRegistryFuzzTest, _assertSameState(), _preRevoke(), _seedReleases(), setUp(), _stringOfLength(), testFuzzAnchorAdvancesLatest(), testFuzzConfirmNeverLowersLatestConfirmed() (+23 more)
+Nodes (30): WebIntegrityRegistryFuzzTest, _preRevoke(), _seedReleases(), setUp(), _stringOfLength(), testFuzzAnchorAdvancesLatest(), testFuzzConfirmNeverLowersLatestConfirmed(), admin (+22 more)
 
 ### Community 3 - "compilerOptions"
 Cohesion: 0.12
@@ -113,12 +112,12 @@ Cohesion: 0.08
 Nodes (30): description, devDependencies, prettier@^3.0.0, tsup@^8.0.0, @types/node@^24.0.0, typescript@^5.9.0, vitest@^3.0.0, engines (+22 more)
 
 ### Community 5 - "setDeployer"
-Cohesion: 0.17
-Nodes (13): DeployerChanged, setDeployer(), testOnlyAdminCanSetDeployer(), 3. Fase 1: contrato `WebIntegrityRegistry`, 5. Fase 3: verificación continua, Action y runbook, Comando `watch` y workflow programado, Eventos, Funciones (+5 more)
+Cohesion: 0.12
+Nodes (19): DeployerChanged, setDeployer(), testOnlyAdminCanSetDeployer(), 10. Cronograma de 6 semanas, 11. Fuera de alcance y decisiones descartadas, 1. Alcance, principios y supuestos, 3. Fase 1: contrato `WebIntegrityRegistry`, 5. Fase 3: verificación continua, Action y runbook (+11 more)
 
 ### Community 6 - "main.tsx"
-Cohesion: 0.15
-Nodes (20): checkDns(), DnsReport, normalizeDomain(), parseRecord(), ProjectRecord, ResolverResult, resolvers, resolveTxt() (+12 more)
+Cohesion: 0.10
+Nodes (34): checkDns(), DnsReport, normalizeDomain(), parseRecord(), ProjectRecord, ResolverResult, resolvers, resolveTxt() (+26 more)
 
 ### Community 7 - "compilerOptions"
 Cohesion: 0.20
@@ -128,17 +127,17 @@ Nodes (9): compilerOptions, jsx, lib, module, moduleResolution, types, extends, 
 Cohesion: 0.25
 Nodes (8): ProjectView, admin, deployer, latest, latestConfirmed, pendingAdmin, releaseCount, requireConfirmation
 
-### Community 9 - "WebIntegrityRegistry"
-Cohesion: 0.22
-Nodes (14): WebIntegrityRegistry, AlreadyConfirmed, IndexOutOfRange, InvalidDomain, NoRelease, NotAuthorized, ReleaseRevokedError, ReleaseConfirmed (+6 more)
+### Community 9 - "spec/README.md"
+Cohesion: 0.05
+Nodes (30): Datos, Plataforma web, Rutas, Cómo funciona, Desarrollo, Documentación, El contrato, El problema (+22 more)
 
 ### Community 10 - "3. Campos"
 Cohesion: 0.12
 Nodes (16): 1. Nombre, ubicación y precedencia, 2. Ejemplo completo, 3.1 Identidad, 3.2 RPC, 3.3 DNS, 3.4 Verificación, 3.5 Límites, 3.6 CSP (+8 more)
 
-### Community 11 - "Rutas"
-Cohesion: 0.29
-Nodes (7): 6. Fase 4: plataforma web de verificación y revisión, Chequeos, Consola de administración, Cómo evita el Worker, Entrega, Fuentes de datos y límites, Qué muestra la ficha del proyecto
+### Community 11 - "WebIntegrityRegistry"
+Cohesion: 0.17
+Nodes (18): WebIntegrityRegistry, AlreadyConfirmed, IndexOutOfRange, InvalidDomain, NoPendingAdmin, NoRelease, ProjectNotFound, ReleaseRevokedError (+10 more)
 
 ### Community 12 - "sw-verifier/tsconfig.json"
 Cohesion: 0.25
@@ -189,12 +188,12 @@ Cohesion: 0.29
 Nodes (6): compilerOptions, outDir, rootDir, extends, include, ../../tsconfig.base.json
 
 ### Community 25 - "proposeAdmin"
-Cohesion: 0.17
-Nodes (16): NoPendingAdmin, ProjectNotFound, AdminAccepted, AdminProposed, ConfirmationModeChanged, acceptAdmin(), _project(), proposeAdmin() (+8 more)
+Cohesion: 0.24
+Nodes (14): NotAuthorized, ConfirmationModeChanged, acceptAdmin(), proposeAdmin(), _requireAdmin(), setRequireConfirmation(), testFuzzDeployerCannotMutateAdmin(), testAcceptAdminRequiresPendingAdmin() (+6 more)
 
-### Community 26 - "revokeRange"
-Cohesion: 0.17
-Nodes (16): AlreadyRevoked, ReleaseRevoked, _latestActiveBefore(), _latestConfirmedBefore(), revokeRange(), revokeRelease(), testRevokeReleaseRejectsOutOfRange(), 10. Decisiones abiertas (+8 more)
+### Community 26 - "revokeRelease"
+Cohesion: 0.15
+Nodes (18): AlreadyRevoked, ReleaseRevoked, _latestActiveBefore(), _latestConfirmedBefore(), _pointerInRange(), revokeRange(), revokeRelease(), testRevokeReleaseRejectsOutOfRange() (+10 more)
 
 ### Community 27 - "Project"
 Cohesion: 0.25
@@ -204,9 +203,9 @@ Nodes (8): Project, admin, deployer, latest, latestConfirmed, pendingAdmin, rele
 Cohesion: 0.29
 Nodes (6): Brand Commitments, Capabilities and Constraints, Platform, Product, Product Purpose, Users
 
-### Community 29 - "Prerrequisitos y riesgos (sección nueva para el plan)"
-Cohesion: 0.25
-Nodes (8): 1. Semana 0 (unas 10 horas), 2. Logística que bloquea el avance, 3. Spikes técnicos, 4. Corte vertical mínimo (de punta a punta), 5. Cambios propuestos al plan, 6. Estructura de carpetas actualizada, 7. Gestión del alcance, Prerrequisitos y riesgos (sección nueva para el plan)
+### Community 29 - "anchorRelease"
+Cohesion: 0.17
+Nodes (13): InvalidVersion, ZeroHash, ReleaseAnchored, anchorRelease(), testAnchorReleaseRejectsUnauthorized(), 1. Semana 0 (unas 10 horas), 2. Logística que bloquea el avance, 3. Spikes técnicos (+5 more)
 
 ### Community 30 - "ADR 0002: Sin Worker; el sitio emite CORS y el escáner consulta directo"
 Cohesion: 0.33
@@ -216,9 +215,9 @@ Nodes (5): ADR 0002: Sin Worker; el sitio emite CORS y el escáner consulta dire
 Cohesion: 0.33
 Nodes (5): ADR 0003: Proyección acotada del HTML en lugar de hashear el HTML crudo, Alternativas descartadas, Consecuencias, Contexto, Decisión
 
-### Community 32 - "ADR 0004: Confirmación de releases opcional y desactivada por defecto"
+### Community 32 - "ADR 0001: `projectId` derivado con el admin original"
 Cohesion: 0.33
-Nodes (5): ADR 0004: Confirmación de releases opcional y desactivada por defecto, Alternativas descartadas, Consecuencias, Contexto, Decisión
+Nodes (5): ADR 0001: `projectId` derivado con el admin original, Alternativas descartadas, Consecuencias, Contexto, Decisión
 
 ### Community 33 - "ADR 0005: Estado `ERROR` separado y política de alertas"
 Cohesion: 0.33
@@ -228,17 +227,17 @@ Nodes (5): ADR 0005: Estado `ERROR` separado y política de alertas, Alternativa
 Cohesion: 0.33
 Nodes (5): ADR 0006: Rollback por reanclaje y semántica de `latest`, Alternativas descartadas, Consecuencias, Contexto, Decisión
 
-### Community 35 - "ADR 0001: `projectId` derivado con el admin original"
+### Community 35 - "4. Fase 2: `core` y CLI (`build`, `anchor`, `verify`)"
+Cohesion: 0.18
+Nodes (10): 4. Fase 2: `core` y CLI (`build`, `anchor`, `verify`), 7. Fase 5: defensa en profundidad, Comandos, CSP generada, Límites de `verify`, Manifiesto v2, Proyección de seguridad del HTML (acotada), Service Worker verificador (`packages/sw-verifier`) (+2 more)
+
+### Community 36 - "registerProject"
+Cohesion: 0.25
+Nodes (8): ProjectExists, ProjectRegistered, registerProject(), testRegisterProjectRejectsEmptyDomain(), testRegisterProjectRejectsTrailingDot(), testRegisterProjectRejectsUppercaseDomain(), Contexto, 1. Convenciones
+
+### Community 38 - "ADR 0004: Confirmación de releases opcional y desactivada por defecto"
 Cohesion: 0.33
-Nodes (5): ADR 0001: `projectId` derivado con el admin original, Alternativas descartadas, Consecuencias, Contexto, Decisión
-
-### Community 36 - "7. Fase 5: defensa en profundidad"
-Cohesion: 0.50
-Nodes (4): 7. Fase 5: defensa en profundidad, Service Worker verificador (`packages/sw-verifier`), Verificación con navegador real (`verify --browser`), Verificación multi-vantage
-
-### Community 38 - "anchorRelease"
-Cohesion: 0.14
-Nodes (15): InvalidVersion, ZeroHash, ReleaseAnchored, anchorRelease(), testAnchorReleaseRejectsUnauthorized(), testAnchorReleaseRejectsZeroHash(), testDisabledDeployerCannotAnchor(), 10. Cronograma de 6 semanas (+7 more)
+Nodes (5): ADR 0004: Confirmación de releases opcional y desactivada por defecto, Alternativas descartadas, Consecuencias, Contexto, Decisión
 
 ### Community 39 - "pnpm-workspace.yaml"
 Cohesion: 0.50
@@ -249,40 +248,36 @@ Cohesion: 0.50
 Nodes (3): printWidth, singleQuote, trailingComma
 
 ### Community 41 - "API de lectura del contrato y resolución del proyecto"
-Cohesion: 0.17
-Nodes (12): 10. Decisiones abiertas, 1. Problema, 2. Storage, 5. Lectura consistente entre dos RPC, 6. Eventos, 7.1 Archivo de estado, 7.2 Algoritmo por ejecución, 7.3 Concurrencia y ejecuciones perdidas (+4 more)
+Cohesion: 0.13
+Nodes (15): 10. Decisiones abiertas, 1. Problema, 2. Storage, 4. Resolución paso a paso, 5. Lectura consistente entre dos RPC, 6. Eventos, 7.1 Archivo de estado, 7.2 Algoritmo por ejecución (+7 more)
 
 ### Community 44 - "Design System: REBIS"
 Cohesion: 0.22
 Nodes (8): Colors, Components, Design System: REBIS, Elevation & Depth, Layout, Overview, Shapes, Typography
 
-### Community 48 - "4. Fase 2: `core` y CLI (`build`, `anchor`, `verify`)"
+### Community 48 - "6. Fase 4: plataforma web de verificación y revisión"
 Cohesion: 0.33
-Nodes (6): 4. Fase 2: `core` y CLI (`build`, `anchor`, `verify`), Comandos, CSP generada, Límites de `verify`, Manifiesto v2, Proyección de seguridad del HTML (acotada)
-
-### Community 114 - "spec/README.md"
-Cohesion: 0.05
-Nodes (30): Datos, Plataforma web, Rutas previstas, Cómo funciona, Desarrollo, Documentación, El contrato, El problema (+22 more)
+Nodes (6): 6. Fase 4: plataforma web de verificación y revisión, Chequeos, Cómo evita el Worker, Entrega, Fuentes de datos y límites, Qué muestra la ficha del proyecto
 
 ## Knowledge Gaps
 - **4 isolated node(s):** `../../tsconfig.base.json`, `../../tsconfig.base.json`, `../../tsconfig.base.json`, `../../tsconfig.base.json`
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 323 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 328 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
 - **7 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `WebIntegrityRegistry` connect `WebIntegrityRegistry` to `WebIntegrityRegistryTest`, `WebIntegrityRegistryFuzzTest`, `setDeployer`, `anchorRelease`, `ProjectView`, `Release`, `proposeAdmin`, `revokeRange`, `Project`?**
-  _High betweenness centrality (0.082) - this node is a cross-community bridge._
+- **Why does `WebIntegrityRegistry` connect `WebIntegrityRegistry` to `WebIntegrityRegistryTest`, `WebIntegrityRegistryFuzzTest`, `registerProject`, `setDeployer`, `ProjectView`, `Release`, `proposeAdmin`, `revokeRelease`, `Project`, `anchorRelease`?**
+  _High betweenness centrality (0.077) - this node is a cross-community bridge._
 - **Are the 7 inferred relationships involving `getProject()` (e.g. with `Consecuencias` and `Decisión`) actually correct?**
   _`getProject()` has 7 INFERRED edges - model-reasoned connections that need verification._
 - **What connects `../../tsconfig.base.json`, `../../tsconfig.base.json`, `../../tsconfig.base.json` to the rest of the system?**
   _4 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `WebIntegrityRegistryTest` be split into smaller, more focused modules?**
-  _Cohesion score 0.07243460764587525 - nodes in this community are weakly interconnected._
-- **Why does `revokeRange()` connect `revokeRange` to `WebIntegrityRegistryTest`, `WebIntegrityRegistryFuzzTest`, `setDeployer`, `anchorRelease`, `WebIntegrityRegistry`, `Rutas`, `spec/README.md`, `proposeAdmin`, `Prerrequisitos y riesgos (sección nueva para el plan)`?**
-  _High betweenness centrality (0.072) - this node is a cross-community bridge._
+  _Cohesion score 0.08408249603384453 - nodes in this community are weakly interconnected._
+- **Why does `revokeRange()` connect `revokeRelease` to `WebIntegrityRegistryTest`, `WebIntegrityRegistryFuzzTest`, `setDeployer`, `spec/README.md`, `WebIntegrityRegistry`, `proposeAdmin`, `anchorRelease`?**
+  _High betweenness centrality (0.068) - this node is a cross-community bridge._
 - **Are the 9 inferred relationships involving `revokeRelease()` (e.g. with `Alternativas descartadas` and `3. Spikes técnicos`) actually correct?**
   _`revokeRelease()` has 9 INFERRED edges - model-reasoned connections that need verification._
 - **Should `web/package.json` be split into smaller, more focused modules?**
-  _Cohesion score 0.11904761904761904 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.12105263157894737 - nodes in this community are weakly interconnected._
