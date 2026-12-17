@@ -59,7 +59,7 @@ El estado global es el peor de los chequeos (`FAIL` > `ERROR` > `PENDING` > `WAR
 
 ## Estado actual
 
-Contrato implementado con **46 tests** (0 fallos), **98.48% de líneas** y layout 3 + 2 verificado. Pendiente: fuzz/invariantes, `@rebis/core`, CLI, Service Worker y plataforma web.
+Contrato implementado con **50 tests** (0 fallos): unitarios, layout, fuzz e invariantes. Cobertura del contrato: **98.48% de líneas** y **100% de ramas**; layout 3 + 2 verificado. Los invariantes corren **256 runs × 64 llamadas (16,384)** sin reverts. Pendiente: Slither, despliegue en Base Sepolia, `@rebis/core`, CLI, Service Worker y plataforma web.
 
 ## Documentación
 

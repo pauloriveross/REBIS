@@ -58,27 +58,27 @@ contract RegistryHandler {
     }
 
     function confirm(uint256 seed) external {
-    uint32 count = registry.getProject(id).releaseCount;
-    if (count == 0) return;
+        uint32 count = registry.getProject(id).releaseCount;
+        if (count == 0) return;
 
-    uint32 index = uint32(seed % count);
-    WebIntegrityRegistry.Release memory rel = registry.getRelease(id, index);
-    if (rel.confirmed || rel.revoked) return;
+        uint32 index = uint32(seed % count);
+        WebIntegrityRegistry.Release memory rel = registry.getRelease(id, index);
+        if (rel.confirmed || rel.revoked) return;
 
-    vm.prank(admin);
-    registry.confirmRelease(id, index);
-}
+        vm.prank(admin);
+        registry.confirmRelease(id, index);
+    }
 
-function revoke(uint256 seed) external {
-    uint32 count = registry.getProject(id).releaseCount;
-    if (count == 0) return;
+    function revoke(uint256 seed) external {
+        uint32 count = registry.getProject(id).releaseCount;
+        if (count == 0) return;
 
-    uint32 index = uint32(seed % count);
-    if (registry.getRelease(id, index).revoked) return;
+        uint32 index = uint32(seed % count);
+        if (registry.getRelease(id, index).revoked) return;
 
-    vm.prank(admin);
-    registry.revokeRelease(id, index);
-}
+        vm.prank(admin);
+        registry.revokeRelease(id, index);
+    }
 
     function revokeRange(uint256 fromSeed, uint256 toSeed) external {
         uint32 count = registry.getProject(id).releaseCount;

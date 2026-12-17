@@ -1,17 +1,33 @@
+<<<<<<< HEAD
 # Graph Report - REBIS  (2026-12-16)
 
 ## Corpus Check
 - 54 files · ~35,402 words
+=======
+# Graph Report - REBIS  (2026-12-17)
+
+## Corpus Check
+- 44 files · ~32,218 words
+>>>>>>> d693e41 (.gitattributes para mantener formato LF (necesario para evitarechazo del verificador automatico de forge)
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 17 file(s) not represented in the graph (top: (none) 15, .css 1, .toml 1)
 
 ## Summary
+<<<<<<< HEAD
 - 613 nodes · 956 edges · 49 communities (42 shown, 7 thin omitted)
 - Extraction: 92% EXTRACTED · 8% INFERRED · 0% AMBIGUOUS · INFERRED: 79 edges (avg confidence: 0.95)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
 - Built from commit: `2f5fdece`
+=======
+- 553 nodes · 806 edges · 38 communities (33 shown, 5 thin omitted)
+- Extraction: 100% EXTRACTED · 0% INFERRED · 0% AMBIGUOUS
+- Token cost: 0 input · 0 output
+
+## Graph Freshness
+- Built from commit: `86a530bd`
+>>>>>>> d693e41 (.gitattributes para mantener formato LF (necesario para evitarechazo del verificador automatico de forge)
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -27,14 +43,24 @@
 - ProjectView
 - spec/README.md
 - 3. Campos
+<<<<<<< HEAD
 - WebIntegrityRegistry
 - sw-verifier/tsconfig.json
+=======
+- API de lectura del contrato y resolución del proyecto
+- Especificación de la salida del CLI y de los estados de `verify`
+- RegistryHandler
+>>>>>>> d693e41 (.gitattributes para mantener formato LF (necesario para evitarechazo del verificador automatico de forge)
 - cli/package.json
 - Proyección de seguridad del HTML
 - Release
 - sw-verifier/package.json
 - Artefactos de build y rutas canónicas
+<<<<<<< HEAD
 - cli/tsconfig.json
+=======
+- WebIntegrityRegistryFuzzTest
+>>>>>>> d693e41 (.gitattributes para mantener formato LF (necesario para evitarechazo del verificador automatico de forge)
 - core/package.json
 - Registro TXT `_webintegrity`
 - Especificación del manifiesto v2 y de `integrity.config.json`
@@ -65,6 +91,7 @@
 ## God Nodes (most connected - your core abstractions)
 1. `WebIntegrityRegistryTest` - 63 edges
 2. `WebIntegrityRegistry` - 45 edges
+<<<<<<< HEAD
 3. `getProject()` - 35 edges
 4. `_registerDefault()` - 27 edges
 5. `revokeRelease()` - 26 edges
@@ -85,23 +112,59 @@
   Plan de Implementación Web Integrity Anchor (1).md → contracts/src/WebIntegrityRegistry.sol
 - `Decisión` --references--> `confirmRelease()`  [INFERRED]
   docs/adr/adr-0004-require-confirmation.md → contracts/src/WebIntegrityRegistry.sol
+=======
+3. `getProject()` - 38 edges
+4. `_registerDefault()` - 27 edges
+5. `anchorRelease()` - 20 edges
+6. `revokeRelease()` - 18 edges
+7. `RegistryHandler` - 17 edges
+8. `WebIntegrityRegistryFuzzTest` - 17 edges
+9. `WebIntegrityRegistryStorageLayoutTest` - 17 edges
+10. `confirmRelease()` - 17 edges
+
+## Surprising Connections (you probably didn't know these)
+- `rotateDeployer()` --calls--> `setDeployer()`  [EXTRACTED]
+  contracts/test/invariant/WebIntegrityRegistry.invariant.t.sol → contracts/src/WebIntegrityRegistry.sol
+- `setUp()` --calls--> `registerProject()`  [EXTRACTED]
+  contracts/test/invariant/WebIntegrityRegistry.invariant.t.sol → contracts/src/WebIntegrityRegistry.sol
+- `invariant_LatestConfirmedNeverExceedsLatest()` --calls--> `getProject()`  [EXTRACTED]
+  contracts/test/invariant/WebIntegrityRegistry.invariant.t.sol → contracts/src/WebIntegrityRegistry.sol
+- `invariant_ReleaseCountEqualsSuccessfulAnchors()` --calls--> `getProject()`  [EXTRACTED]
+  contracts/test/invariant/WebIntegrityRegistry.invariant.t.sol → contracts/src/WebIntegrityRegistry.sol
+- `invariant_PointersStayInRange()` --calls--> `getProject()`  [EXTRACTED]
+  contracts/test/invariant/WebIntegrityRegistry.invariant.t.sol → contracts/src/WebIntegrityRegistry.sol
+>>>>>>> d693e41 (.gitattributes para mantener formato LF (necesario para evitarechazo del verificador automatico de forge)
 
 ## Import Cycles
 - None detected.
 
+<<<<<<< HEAD
 ## Communities (49 total, 7 thin omitted)
 
 ### Community 0 - "WebIntegrityRegistryTest"
 Cohesion: 0.08
 Nodes (61): getLatest(), getProject(), getRelease(), _assertSameState(), WebIntegrityRegistryTest, ProjectRegistered, ReleaseAnchored, _anchor() (+53 more)
+=======
+## Communities (38 total, 5 thin omitted)
+
+### Community 0 - "WebIntegrityRegistryTest"
+Cohesion: 0.08
+Nodes (66): ProjectExists, ProjectRegistered, getLatest(), getProject(), getRelease(), registerProject(), setUp(), confirm() (+58 more)
+>>>>>>> d693e41 (.gitattributes para mantener formato LF (necesario para evitarechazo del verificador automatico de forge)
 
 ### Community 1 - "web/package.json"
 Cohesion: 0.12
 Nodes (19): dependencies, react@^19.2.0, react-dom@^19.2.0, devDependencies, @types/react@^19.2.0, @types/react-dom@^19.2.0, vite@^7.3.0, name (+11 more)
 
+<<<<<<< HEAD
 ### Community 2 - "WebIntegrityRegistryFuzzTest"
 Cohesion: 0.06
 Nodes (30): WebIntegrityRegistryFuzzTest, _preRevoke(), _seedReleases(), setUp(), _stringOfLength(), testFuzzAnchorAdvancesLatest(), testFuzzConfirmNeverLowersLatestConfirmed(), admin (+22 more)
+=======
+### Community 2 - "WebIntegrityRegistryStorageLayoutTest"
+Cohesion: 0.06
+Nodes (26): WebIntegrityRegistryInvariantTest, invariant_LatestConfirmedNeverExceedsLatest(), invariant_PointersStayInRange(), invariant_ReleaseCountEqualsSuccessfulAnchors(), setUp(), admin, altDeployer, deployer (+18 more)
+>>>>>>> d693e41 (.gitattributes para mantener formato LF (necesario para evitarechazo del verificador automatico de forge)
 
 ### Community 3 - "compilerOptions"
 Cohesion: 0.12
@@ -127,9 +190,15 @@ Nodes (9): compilerOptions, jsx, lib, module, moduleResolution, types, extends, 
 Cohesion: 0.25
 Nodes (8): ProjectView, admin, deployer, latest, latestConfirmed, pendingAdmin, releaseCount, requireConfirmation
 
+<<<<<<< HEAD
 ### Community 9 - "spec/README.md"
 Cohesion: 0.05
 Nodes (30): Datos, Plataforma web, Rutas, Cómo funciona, Desarrollo, Documentación, El contrato, El problema (+22 more)
+=======
+### Community 9 - "WebIntegrityRegistry"
+Cohesion: 0.09
+Nodes (47): WebIntegrityRegistry, AlreadyConfirmed, AlreadyRevoked, IndexOutOfRange, InvalidDomain, InvalidVersion, NoPendingAdmin, NoRelease (+39 more)
+>>>>>>> d693e41 (.gitattributes para mantener formato LF (necesario para evitarechazo del verificador automatico de forge)
 
 ### Community 10 - "3. Campos"
 Cohesion: 0.12
@@ -142,6 +211,10 @@ Nodes (18): WebIntegrityRegistry, AlreadyConfirmed, IndexOutOfRange, InvalidDoma
 ### Community 12 - "sw-verifier/tsconfig.json"
 Cohesion: 0.25
 Nodes (7): compilerOptions, lib, outDir, rootDir, extends, include, ../../tsconfig.base.json
+
+### Community 13 - "RegistryHandler"
+Cohesion: 0.15
+Nodes (13): RegistryHandler, anchorAsAdmin(), anchorAsDeployer(), rotateDeployer(), toggleConfirmation(), _version(), admin, altDeployer (+5 more)
 
 ### Community 14 - "cli/package.json"
 Cohesion: 0.15
@@ -163,9 +236,15 @@ Nodes (12): dependencies, @rebis/core@workspace:*, @rebis/core, main, name, priv
 Cohesion: 0.17
 Nodes (12): 10. Decisiones abiertas, 1.1 Orden de operaciones, 1. Salidas de `rebis build`, 2. Rutas canónicas, 3. Cabeceras, 4. Inyección de SRI, 5. Idempotencia y `--force`, 6. Matriz de hosts (+4 more)
 
+<<<<<<< HEAD
 ### Community 19 - "cli/tsconfig.json"
 Cohesion: 0.29
 Nodes (6): compilerOptions, outDir, rootDir, extends, include, ../../tsconfig.base.json
+=======
+### Community 19 - "WebIntegrityRegistryFuzzTest"
+Cohesion: 0.17
+Nodes (13): WebIntegrityRegistryFuzzTest, _assertSameState(), _preRevoke(), _seedReleases(), _stringOfLength(), testFuzzAnchorAdvancesLatest(), admin, deployer (+5 more)
+>>>>>>> d693e41 (.gitattributes para mantener formato LF (necesario para evitarechazo del verificador automatico de forge)
 
 ### Community 20 - "core/package.json"
 Cohesion: 0.17
@@ -260,13 +339,18 @@ Cohesion: 0.33
 Nodes (6): 6. Fase 4: plataforma web de verificación y revisión, Chequeos, Cómo evita el Worker, Entrega, Fuentes de datos y límites, Qué muestra la ficha del proyecto
 
 ## Knowledge Gaps
+<<<<<<< HEAD
 - **4 isolated node(s):** `../../tsconfig.base.json`, `../../tsconfig.base.json`, `../../tsconfig.base.json`, `../../tsconfig.base.json`
   These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 328 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
 - **7 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+=======
+- **5 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+>>>>>>> d693e41 (.gitattributes para mantener formato LF (necesario para evitarechazo del verificador automatico de forge)
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
+<<<<<<< HEAD
 - **Why does `WebIntegrityRegistry` connect `WebIntegrityRegistry` to `WebIntegrityRegistryTest`, `WebIntegrityRegistryFuzzTest`, `registerProject`, `setDeployer`, `ProjectView`, `Release`, `proposeAdmin`, `revokeRelease`, `Project`, `anchorRelease`?**
   _High betweenness centrality (0.077) - this node is a cross-community bridge._
 - **Are the 7 inferred relationships involving `getProject()` (e.g. with `Consecuencias` and `Decisión`) actually correct?**
@@ -281,3 +365,19 @@ _Questions this graph is uniquely positioned to answer:_
   _`revokeRelease()` has 9 INFERRED edges - model-reasoned connections that need verification._
 - **Should `web/package.json` be split into smaller, more focused modules?**
   _Cohesion score 0.12105263157894737 - nodes in this community are weakly interconnected._
+=======
+- **Why does `WebIntegrityRegistry` connect `WebIntegrityRegistry` to `WebIntegrityRegistryTest`, `WebIntegrityRegistryStorageLayoutTest`, `Project`, `ProjectView`, `Release`?**
+  _High betweenness centrality (0.048) - this node is a cross-community bridge._
+- **Should `WebIntegrityRegistryTest` be split into smaller, more focused modules?**
+  _Cohesion score 0.07688828584350972 - nodes in this community are weakly interconnected._
+- **Why does `Plan de Implementación: REBIS (Web Integrity Anchor)` connect `Plan de Implementación: REBIS (Web Integrity Anchor)` to `spec/README.md`?**
+  _High betweenness centrality (0.040) - this node is a cross-community bridge._
+- **Should `WebIntegrityRegistryStorageLayoutTest` be split into smaller, more focused modules?**
+  _Cohesion score 0.06006006006006006 - nodes in this community are weakly interconnected._
+- **Why does `WebIntegrityRegistryTest` connect `WebIntegrityRegistryTest` to `WebIntegrityRegistry`, `WebIntegrityRegistryStorageLayoutTest`?**
+  _High betweenness centrality (0.030) - this node is a cross-community bridge._
+- **Should `compilerOptions` be split into smaller, more focused modules?**
+  _Cohesion score 0.05714285714285714 - nodes in this community are weakly interconnected._
+- **Should `package.json` be split into smaller, more focused modules?**
+  _Cohesion score 0.07526881720430108 - nodes in this community are weakly interconnected._
+>>>>>>> d693e41 (.gitattributes para mantener formato LF (necesario para evitarechazo del verificador automatico de forge)

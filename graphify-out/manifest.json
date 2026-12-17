@@ -108,9 +108,15 @@
     "semantic_hash": ""
   },
   "README.md": {
+<<<<<<< HEAD
     "mtime": 1797453546.1721294,
     "seen": 1797456811.3597481,
     "ast_hash": "1ce51290041099c74504462a6ca6c624",
+=======
+    "mtime": 1797529822.914482,
+    "seen": 1797529850.806614,
+    "ast_hash": "9f04d2e3c794266741addfc2378061d7",
+>>>>>>> d693e41 (.gitattributes para mantener formato LF (necesario para evitarechazo del verificador automatico de forge)
     "semantic_hash": ""
   },
   "action/README.md": {
@@ -180,9 +186,15 @@
     "semantic_hash": ""
   },
   "spec/README.md": {
+<<<<<<< HEAD
     "mtime": 1797453546.17934,
     "seen": 1797456811.359757,
     "ast_hash": "b88acc956b273a3ad6da24c353bc5125",
+=======
+    "mtime": 1797529822.936223,
+    "seen": 1797529850.80664,
+    "ast_hash": "7c873305d7b18295be16752797be1237",
+>>>>>>> d693e41 (.gitattributes para mantener formato LF (necesario para evitarechazo del verificador automatico de forge)
     "semantic_hash": ""
   },
   "spec/artifacts.md": {
@@ -270,9 +282,15 @@
     "semantic_hash": ""
   },
   "contracts/test/invariant/WebIntegrityRegistry.invariant.t.sol": {
+<<<<<<< HEAD
     "mtime": 1797453546.1745365,
     "seen": 1797456811.3597372,
     "ast_hash": "d41d8cd98f00b204e9800998ecf8427e",
+=======
+    "mtime": 1797529624.100765,
+    "seen": 1797529850.8065124,
+    "ast_hash": "db36722428c2d7c96803a6306c004f79",
+>>>>>>> d693e41 (.gitattributes para mantener formato LF (necesario para evitarechazo del verificador automatico de forge)
     "semantic_hash": ""
   },
   "apps/web/package.json": {

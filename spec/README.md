@@ -100,4 +100,4 @@ Objetivo: congelar `contract-states.md`, `read-api.md`, `dns-txt.md`, `config.md
 
 ## 8. Estado de implementación
 
-A la fecha de esta versión el repositorio contiene el esqueleto del monorepo (workspace de pnpm y contratos de Foundry), pero todavía no el contrato ni el CLI. Los specs están en `0.1` y el orden de implementación es el de `docs/prerrequisitos.md` §4: primero el corte vertical de un asset, después el contrato completo y `core`.
+El contrato `WebIntegrityRegistry` está implementado y cubierto con 50 tests (unitarios, layout 3 + 2, fuzz e invariantes); cobertura del contrato: 98.48% de líneas y 100% de ramas. `@rebis/core`, el CLI, el Service Worker y la plataforma web siguen pendientes. Los specs están en `0.1`; el siguiente paso es `core` y el corte vertical de un asset descrito en `docs/prerrequisitos.md` §4.
