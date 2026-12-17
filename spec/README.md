@@ -8,7 +8,7 @@ Este directorio define el comportamiento observable del sistema. Los tests se es
 
 1. `spec/` define **qué** hace el sistema y con qué formatos exactos.
 2. `docs/adr/` explica **por qué** se tomó cada decisión y qué alternativas se descartaron.
-3. `Plan de Implementación Web Integrity Anchor (1).md` define **cuándo** y **con qué alcance**.
+3. `Plan de Implementación REBIS.md` define **cuándo** y **con qué alcance**.
 
 Si el plan y un spec se contradicen, gana el spec y el plan se actualiza en el mismo commit. Las decisiones todavía no cerradas viven en la sección 6 de este documento y en la sección "Decisiones abiertas" de cada spec.
 
@@ -83,12 +83,13 @@ Objetivo: congelar `contract-states.md`, `read-api.md`, `dns-txt.md`, `config.md
 | `--finality safe` por defecto en `--strict` | Sí, si la latencia es aceptable | Spike S4 | `cli-output.md` §5 |
 | Incluir `rel` en `htmlProjection` | Sí | — | `html-projection.md` §2 |
 | Adoptar las reglas de rechazo del HTML | Sí, semana 2 | — | `html-projection.md` §7 |
-| `version` vacía permitida | Sí, es informativa | — | `contract-states.md` §10 |
 | `--include-media` | Experimental, fuera del corte del bootcamp | — | `manifest-v2.md` §10 |
 | CNAME en `_webintegrity` | Rechazar (delegación) | — | `dns-txt.md` §3 |
 | Ruta canónica del manifiesto | `/sri-manifest.json` | — | `artifacts.md` §2 |
 | `adminOriginal` en storage (4.º slot) | No; rechazada, queda solo en el evento | ADR 0007 | `read-api.md` §2 |
 | Cabeceras para Vercel/GitHub Pages | Fuera de v1 | — | `artifacts.md` §6 |
+
+Decisión ya cerrada en la implementación del contrato: `version` vacía permitida (es informativa y está cubierta por tests; ver `contract-states.md` §10).
 
 ## 7. Cómo cambiar un spec
 
@@ -100,4 +101,4 @@ Objetivo: congelar `contract-states.md`, `read-api.md`, `dns-txt.md`, `config.md
 
 ## 8. Estado de implementación
 
-El contrato `WebIntegrityRegistry` está implementado y cubierto con 50 tests (unitarios, layout 3 + 2, fuzz e invariantes); cobertura del contrato: 98.48% de líneas y 100% de ramas. `@rebis/core`, el CLI, el Service Worker y la plataforma web siguen pendientes. Los specs están en `0.1`; el siguiente paso es `core` y el corte vertical de un asset descrito en `docs/prerrequisitos.md` §4.
+El contrato `WebIntegrityRegistry` está implementado y cubierto con 50 tests (unitarios, layout 3 + 2, fuzz e invariantes); cobertura del contrato: 98.48% de líneas y 100% de ramas. `apps/web` tiene una primera versión estática (consulta DNS por DoH y rutas SPA) que todavía no lee el contrato. `@rebis/core`, el CLI y el Service Worker siguen pendientes, al igual que la verificación completa en la web. Los specs están en `0.1`; el siguiente paso es `core` y el corte vertical de un asset descrito en `docs/prerrequisitos.md` §4.

@@ -2,49 +2,49 @@
 name: REBIS
 description: Interfaz pública para consultar el registro de integridad web.
 colors:
-  ice-blue: "#eaf7fc"
-  ice-surface: "#d7eef8"
-  ocean: "#075378"
-  ocean-deep: "#053b57"
-  aqua-green: "#77e5c3"
-  aqua-ink: "#075b4a"
-  ink: "#082f47"
-  muted: "#365b6d"
-  rule: "#b5d5e3"
-  failure: "#982940"
-  uncertain: "#844400"
+  ice-blue: '#eaf7fc'
+  ice-surface: '#d7eef8'
+  ocean: '#075378'
+  ocean-deep: '#053b57'
+  aqua-green: '#77e5c3'
+  aqua-ink: '#075b4a'
+  ink: '#082f47'
+  muted: '#365b6d'
+  rule: '#b5d5e3'
+  failure: '#982940'
+  uncertain: '#844400'
 typography:
   display:
-    fontFamily: "Avenir Next, Avenir, Segoe UI, sans-serif"
-    fontSize: "clamp(3rem, 6.1vw, 5.75rem)"
+    fontFamily: 'Avenir Next, Avenir, Segoe UI, sans-serif'
+    fontSize: 'clamp(3rem, 6.1vw, 5.75rem)'
     fontWeight: 750
     lineHeight: 0.98
-    letterSpacing: "-0.04em"
+    letterSpacing: '-0.04em'
   heading:
-    fontSize: "clamp(1.75rem, 3.2vw, 2.75rem)"
+    fontSize: 'clamp(1.75rem, 3.2vw, 2.75rem)'
     lineHeight: 1.06
-    letterSpacing: "-0.035em"
+    letterSpacing: '-0.035em'
   data:
-    fontFamily: "ui-monospace, SFMono-Regular, Consolas, monospace"
+    fontFamily: 'ui-monospace, SFMono-Regular, Consolas, monospace'
 rounded:
-  control: "0.3rem"
-  data: "0.2rem"
+  control: '0.3rem'
+  data: '0.2rem'
 components:
   lookup-button:
-    backgroundColor: "{colors.aqua-green}"
-    textColor: "{colors.ink}"
-    rounded: "{rounded.control}"
-    height: "3rem"
+    backgroundColor: '{colors.aqua-green}'
+    textColor: '{colors.ink}'
+    rounded: '{rounded.control}'
+    height: '3rem'
   report-button:
-    backgroundColor: "{colors.ocean}"
-    textColor: "{colors.ice-blue}"
-    rounded: "{rounded.control}"
-    height: "3rem"
+    backgroundColor: '{colors.ocean}'
+    textColor: '{colors.ice-blue}'
+    rounded: '{rounded.control}'
+    height: '3rem'
   domain-input:
-    backgroundColor: "{colors.ice-blue}"
-    textColor: "{colors.ink}"
-    rounded: "{rounded.control}"
-    padding: "0.85rem 1rem"
+    backgroundColor: '{colors.ice-blue}'
+    textColor: '{colors.ink}'
+    rounded: '{rounded.control}'
+    padding: '0.85rem 1rem'
 ---
 
 # Design System: REBIS

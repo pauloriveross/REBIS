@@ -59,7 +59,7 @@ El estado global es el peor de los chequeos (`FAIL` > `ERROR` > `PENDING` > `WAR
 
 ## Estado actual
 
-Contrato implementado con **50 tests** (0 fallos): unitarios, layout, fuzz e invariantes. Cobertura del contrato: **98.48% de líneas** y **100% de ramas**; layout 3 + 2 verificado. Los invariantes corren **256 runs × 64 llamadas (16,384)** sin reverts. Pendiente: Slither, despliegue en Base Sepolia, `@rebis/core`, CLI, Service Worker y plataforma web.
+Contrato implementado con **50 tests** (0 fallos): unitarios, layout, fuzz e invariantes. Cobertura del contrato: **98.48% de líneas** y **100% de ramas**; layout 3 + 2 verificado. Los invariantes corren **256 runs × 64 llamadas (16,384)** sin reverts. La plataforma web (`apps/web`) tiene una primera versión estática que consulta el registro DNS por DoH y expone rutas SPA; las fichas de proyecto/versión aún no leen el contrato. Pendiente: Slither, despliegue en Base Sepolia, `@rebis/core`, CLI, Service Worker y verificación completa en la web.
 
 ## Documentación
 
@@ -67,7 +67,7 @@ Contrato implementado con **50 tests** (0 fallos): unitarios, layout, fuzz e inv
 - [`docs/adr/`](docs/adr/): decisiones de arquitectura.
 - [`docs/TOOLCHAIN.md`](docs/TOOLCHAIN.md): versiones, workspace y CI.
 - [`apps/web/README.md`](apps/web/README.md): alcance de la plataforma web.
-- [`Plan de Implementación Web Integrity Anchor (1).md`](<Plan de Implementación Web Integrity Anchor (1).md>): plan de 6 semanas.
+- [`Plan de Implementación REBIS.md`](<Plan de Implementación REBIS.md>): plan de 6 semanas.
 
 ## Desarrollo
 

@@ -34,4 +34,6 @@ Los estados (`OK`, `WARN`, `PENDING`, `ERROR`, `FAIL`) y el JSON de salida son l
 
 Las fichas de proyecto y de versión todavía no leen el contrato. El dominio y la dirección de contrato en su enlace son valores de referencia; el informe DNS permite volver a consultar su registro.
 
+Mientras `@rebis/core` no exista, `src/dns.ts` implementa la normalización y el parseo DNS dentro de la web. Al crear `core`, esa lógica debe moverse allí para que CLI, web y Service Worker compartan un único núcleo.
+
 El build estático queda en `apps/web/dist`. El archivo `_redirects` permite abrir las rutas internas directamente en Cloudflare Pages.

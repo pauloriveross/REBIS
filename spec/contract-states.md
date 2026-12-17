@@ -142,7 +142,6 @@ Release  slot 0: manifestHash (32)
 
 ## 10. Decisiones abiertas
 
-- ¿Se acepta `version` vacía? Propuesta: sí, es solo informativa.
 - ¿Conviene un límite máximo al tamaño de `revokeRange` para acotar el gas? Propuesta: medir en Base Sepolia (spike) y fijarlo después, probablemente 100 releases por llamada.
 
-Decisiones ya cerradas: `ProjectRegistered` emite también `deployer` y `requireConfirmation` (`read-api.md` §6); `adminOriginal` queda solo en el evento y no en storage (`read-api.md` §2).
+Decisiones ya cerradas: `version` vacía permitida (es informativa y está cubierta por tests); `ProjectRegistered` emite también `deployer` y `requireConfirmation` (`read-api.md` §6); `adminOriginal` queda solo en el evento y no en storage (`read-api.md` §2).

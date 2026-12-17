@@ -5,7 +5,7 @@ dist/
 coverage/
 *.tsbuildinfo
 .vitest/
-.opencode
+*.zip
 # Foundry
 contracts/out/
 contracts/cache/

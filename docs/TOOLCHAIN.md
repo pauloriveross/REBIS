@@ -44,18 +44,18 @@ rebis/
 │   │   ├── unit/
 │   │   ├── fuzz/
 │   │   └── invariant/
-│   ├── script/Deploy.s.sol
+│   ├── script/                    # pendiente: Deploy.s.sol
 │   ├── foundry.toml
 │   └── remappings.txt
 ├── packages/
-│   ├── core/                      # JCS, hashing, dominio, proyección, ABI, tipos
-│   ├── cli/                       # binario `rebis`
-│   └── sw-verifier/               # Service Worker
+│   ├── core/                      # JCS, hashing, dominio, proyección, ABI, tipos (placeholder)
+│   ├── cli/                       # binario `rebis` (placeholder)
+│   └── sw-verifier/               # Service Worker (placeholder)
 ├── apps/
-│   └── web/                       # plataforma estática: verificar, revisar, administrar
-├── action/                        # Composite GitHub Action
-├── fixtures/                      # HTML real de Cloudflare, Netlify y Pages
-├── demo-site/                     # dogfooding
+│   └── web/                       # plataforma estática (v1: solo DNS por DoH)
+├── action/                        # Composite GitHub Action (pendiente: action.yml)
+├── fixtures/                      # vacío; HTML real de Cloudflare, Netlify y Pages
+├── demo-site/                     # vacío; dogfooding
 ├── spec/                          # specs y JSON Schemas
 ├── docs/                          # prerrequisitos, toolchain, ADR
 ├── package.json
@@ -83,6 +83,8 @@ rebis/
 | `action` | — | Composite Action; no es un paquete npm |
 
 `core` no depende de `viem` para la lógica pura de hashing; `viem` se usa en la capa de lectura de cadena y en el ABI. El Service Worker y la plataforma web importan `core`, nunca duplican la lógica.
+
+Estado actual: `packages/core`, `packages/cli` y `packages/sw-verifier` son placeholders (`src/index.ts`); `viem`, `parse5` y `canonicalize` todavía no están instalados. `apps/web` implementa solo consulta DNS por DoH y rutas SPA (sin lecturas on-chain); mientras `@rebis/core` no exista, la normalización y el parseo DNS viven en `apps/web/src/dns.ts`. `action/action.yml`, `contracts/script/Deploy.s.sol`, `.github/workflows/`, `fixtures/` y `demo-site/` están pendientes o vacíos.
 
 ### 2.2 `pnpm-workspace.yaml`
 
@@ -158,6 +160,8 @@ tab_width = 4
 
 ## 5. CI base
 
+Estado actual: los workflows de `.github/workflows/` todavía no están creados; lo siguiente describe el CI objetivo.
+
 Tres jobs en GitHub Actions:
 
 | Job | Comandos | Criterio |
@@ -179,10 +183,10 @@ Reglas:
 | Comando | Qué hace |
 | --- | --- |
 | `pnpm install` | Instala el workspace |
-| `pnpm build` | Compila `core`, `cli` y `sw-verifier` |
-| `pnpm test` | Tests de TypeScript |
+| `pnpm build` | Compila `@rebis/web`, `core`, `cli` y `sw-verifier` |
+| `pnpm test` | Tests de TypeScript (hoy sin tests; los paquetes usan `--passWithNoTests`) |
 | `pnpm typecheck` | `tsc --noEmit` en todo el workspace |
-| `pnpm lint` | ESLint + Prettier en modo check |
+| `pnpm lint` | Prettier en modo check (sin ESLint por ahora) |
 | `pnpm format` | Prettier en modo write |
 | `pnpm forge:test` | `forge test` en `contracts/` |
 | `pnpm forge:coverage` | `forge coverage` |
