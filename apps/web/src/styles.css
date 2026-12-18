@@ -163,6 +163,7 @@ a {
 }
 
 .hero {
+  --ease-out: cubic-bezier(0.25, 0.46, 0.45, 0.94);
   position: relative;
   isolation: isolate;
   display: grid;
@@ -180,6 +181,65 @@ a {
   width: clamp(16rem, 36vw, 33rem);
   height: auto;
   transform: translateX(-50%);
+}
+
+.hero :is(.hero-seal, .hero-mark, .hero-left, .hero-right) {
+  transition: opacity 180ms linear;
+}
+
+@starting-style {
+  .hero :is(.hero-seal, .hero-mark, .hero-left, .hero-right) {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .hero {
+    --seal-duration: 1400ms;
+    --mark-duration: 440ms;
+    --copy-duration: 500ms;
+    --copy-start: calc(var(--seal-duration) + var(--mark-duration));
+  }
+
+  .hero :is(.hero-seal, .hero-mark, .hero-left, .hero-right) {
+    transition:
+      opacity var(--entrance-duration, var(--copy-duration)) linear,
+      translate var(--entrance-duration, var(--copy-duration)) var(--ease-out);
+  }
+
+  .hero .hero-seal {
+    --entrance-duration: var(--seal-duration);
+  }
+
+  .hero .hero-mark {
+    --entrance-duration: var(--mark-duration);
+    transition-delay: var(--seal-duration);
+  }
+
+  .hero .hero-left {
+    transition-delay: var(--copy-start);
+  }
+
+  .hero .hero-right {
+    transition-delay: calc(var(--copy-start) + var(--copy-duration));
+  }
+
+  .hero .hero-right:focus-within {
+    transition: none;
+  }
+
+  @starting-style {
+    .hero-seal {
+      translate: 0 -26%;
+    }
+    .hero-mark {
+      translate: 0 -36%;
+    }
+    .hero-left,
+    .hero-right {
+      translate: 0 24%;
+    }
+  }
 }
 
 .hero-mark {
