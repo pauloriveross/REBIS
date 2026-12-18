@@ -8,7 +8,8 @@ import {WebIntegrityRegistry} from "../src/WebIntegrityRegistry.sol";
 /// @dev Deploys the registry. Project registration is a separate admin action.
 contract Deploy is Script {
     function run() external returns (WebIntegrityRegistry registry) {
-        vm.startBroadcast();
+        uint256 deployerKey = vm.envUint("REBIS_DEPLOYER_PRIVATE_KEY");
+        vm.startBroadcast(deployerKey);
         registry = new WebIntegrityRegistry();
         vm.stopBroadcast();
 
