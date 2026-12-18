@@ -300,9 +300,9 @@
     "semantic_hash": ""
   },
   "apps/web/src/main.jsx": {
-    "mtime": 1797606171.5368474,
-    "seen": 1797606186.396408,
-    "ast_hash": "92890a934f0aa244e4cb280456c522ca",
+    "mtime": 1797608664.9709115,
+    "seen": 1797608687.623616,
+    "ast_hash": "e0b0ea938e4963f9edd119c6389c0c6b",
     "semantic_hash": ""
   },
   "apps/web/src/routes.js": {

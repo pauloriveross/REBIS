@@ -179,8 +179,17 @@ a {
   top: 21%;
   left: 50%;
   width: clamp(16rem, 36vw, 33rem);
-  height: auto;
   transform: translateX(-50%);
+}
+
+.hero-seal-coin img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.hero-seal-coin .hero-seal-back {
+  display: none;
 }
 
 .hero :is(.hero-seal, .hero-mark, .hero-left, .hero-right) {
@@ -209,6 +218,43 @@ a {
 
   .hero .hero-seal {
     --entrance-duration: var(--seal-duration);
+    perspective: 1100px;
+  }
+
+  .hero-seal-coin {
+    position: relative;
+    transform: rotateY(0deg);
+    transform-style: preserve-3d;
+    transition: transform var(--seal-duration) var(--ease-out);
+  }
+
+  .hero-seal-coin img {
+    backface-visibility: hidden;
+    transform: translateZ(3px);
+  }
+
+  .hero-seal-coin .hero-seal-back {
+    display: block;
+    position: absolute;
+    inset: 0;
+    transform: rotateY(180deg) translateZ(3px);
+  }
+
+  .hero-seal-coin::before,
+  .hero-seal-coin::after {
+    position: absolute;
+    inset: 1%;
+    border-radius: 50%;
+    background: #96131c;
+    content: '';
+  }
+
+  .hero-seal-coin::before {
+    transform: translateZ(1px);
+  }
+
+  .hero-seal-coin::after {
+    transform: translateZ(-1px);
   }
 
   .hero .hero-mark {
@@ -231,6 +277,9 @@ a {
   @starting-style {
     .hero-seal {
       translate: 0 -26%;
+    }
+    .hero-seal-coin {
+      transform: rotateY(-360deg);
     }
     .hero-mark {
       translate: 0 -36%;

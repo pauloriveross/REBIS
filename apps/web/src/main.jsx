@@ -6,11 +6,12 @@ import './styles.css';
 const repository = 'https://github.com/pauloriveross/REBIS';
 const contract = `${repository}/blob/main/contracts/src/WebIntegrityRegistry.sol`;
 const homePath = '/inicio';
+const seal = '/art/sello-rebis.webp';
 
 function Brand({ onClick }) {
   return (
     <a className="brand" href={homePath} onClick={onClick} aria-label="REBIS, inicio">
-      <img src="/art/sello-rebis.webp" width="36" height="36" alt="" />
+      <img src={seal} width="36" height="36" alt="" />
       <span>REBIS</span>
     </a>
   );
@@ -19,14 +20,12 @@ function Brand({ onClick }) {
 function Hero() {
   return (
     <section className="frame hero" aria-labelledby="titulo">
-      <img
-        className="hero-seal"
-        src="/art/sello-rebis.webp"
-        width="700"
-        height="700"
-        alt=""
-        fetchPriority="high"
-      />
+      <div className="hero-seal" aria-hidden="true">
+        <div className="hero-seal-coin">
+          <img src={seal} width="700" height="700" alt="" fetchPriority="high" />
+          <img className="hero-seal-back" src={seal} width="700" height="700" alt="" />
+        </div>
+      </div>
       <div className="hero-mark">
         <span className="hero-mark-echo" aria-hidden="true">
           REBIS

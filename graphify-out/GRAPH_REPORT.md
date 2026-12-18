@@ -1,7 +1,7 @@
 # Graph Report - REBIS  (2026-12-18)
 
 ## Corpus Check
-- 51 files · ~35,307 words
+- 51 files · ~35,304 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 16 file(s) not represented in the graph (top: (none) 11, .woff2 3, .css 1)
 
@@ -11,7 +11,7 @@
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `226bcdca`
+- Built from commit: `a0873dd4`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -56,17 +56,19 @@
 
 ## God Nodes (most connected - your core abstractions)
 1. `WebIntegrityRegistryTest` - 63 edges
-2. `WebIntegrityRegistry` - 45 edges
-3. `getProject()` - 45 edges
-4. `anchorRelease()` - 27 edges
-5. `revokeRelease()` - 27 edges
-6. `_registerDefault()` - 27 edges
+2. `getProject()` - 45 edges
+3. `WebIntegrityRegistry` - 45 edges
+4. `_registerDefault()` - 27 edges
+5. `anchorRelease()` - 27 edges
+6. `revokeRelease()` - 27 edges
 7. `registerProject()` - 24 edges
-8. `confirmRelease()` - 23 edges
-9. `getRelease()` - 23 edges
-10. `WebIntegrityRegistryFuzzTest` - 17 edges
+8. `getRelease()` - 23 edges
+9. `confirmRelease()` - 23 edges
+10. `RegistryHandler` - 17 edges
 
 ## Surprising Connections (you probably didn't know these)
+- `10. Decisiones abiertas` --references--> `getProject()`  [INFERRED]
+  spec/read-api.md → contracts/src/WebIntegrityRegistry.sol
 - `7. Casos borde y decisiones` --references--> `acceptAdmin()`  [INFERRED]
   spec/contract-states.md → contracts/src/WebIntegrityRegistry.sol
 - `Comandos` --references--> `anchorRelease()`  [INFERRED]
@@ -74,8 +76,6 @@
 - `4. Punteros `latest` y `latestConfirmed`` --references--> `anchorRelease()`  [INFERRED]
   spec/contract-states.md → contracts/src/WebIntegrityRegistry.sol
 - `Decisión` --references--> `confirmRelease()`  [INFERRED]
-  docs/adr/adr-0004-require-confirmation.md → contracts/src/WebIntegrityRegistry.sol
-- `Alternativas descartadas` --references--> `revokeRelease()`  [INFERRED]
   docs/adr/adr-0004-require-confirmation.md → contracts/src/WebIntegrityRegistry.sol
 
 ## Import Cycles
