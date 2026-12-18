@@ -22,8 +22,8 @@ function Hero() {
       <img
         className="hero-seal"
         src="/art/sello-rebis.webp"
-        width="880"
-        height="880"
+        width="700"
+        height="700"
         alt=""
         fetchPriority="high"
       />

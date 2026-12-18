@@ -17,6 +17,7 @@ contracts/broadcast/
 !.env.example
 .rebis/
 /Design.jpeg
+/logo.jpeg
 
 # Editors and OS
 .DS_Store

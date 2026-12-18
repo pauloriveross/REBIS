@@ -5,4 +5,4 @@
 - **Paleta:** papel `#fff`, tinta `#131313`, rojo `#c4121b`; rojo claro para énfasis legible sobre negro.
 - **Tipografía:** Bodoni Moda para el nombre, los titulares y las cifras; DM Sans para el texto, los controles y la navegación. Ambas fuentes se sirven localmente bajo SIL OFL.
 - **Composición:** el sello separa las dos columnas de texto en escritorio. En móvil, el nombre y el sello se apilan antes del texto.
-- **Sello:** composición propia a partir de [Head Helios AM Rhodes E49 (bust only)](<https://commons.wikimedia.org/wiki/File:Head_Helios_AM_Rhodes_E49_(bust_only).png>), fotografía de Jebulon (CC0) y recorte de WubTheCaptain (dominio público). Se adaptó el busto a dos tintas y se añadió un borde numismático.
+- **Sello:** logotipo aportado por el usuario en `logo.jpeg`, recortado con fondo transparente y exportado como `sello-rebis.webp`.

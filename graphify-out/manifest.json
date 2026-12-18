@@ -156,9 +156,9 @@
     "semantic_hash": ""
   },
   "apps/web/DESIGN.md": {
-    "mtime": 1797562896.4960177,
-    "seen": 1797562944.199439,
-    "ast_hash": "7a17ff40531816a426bb4cd666c43c55",
+    "mtime": 1797606171.537132,
+    "seen": 1797606186.396466,
+    "ast_hash": "43c79b4a6dc3fde7ffc390917af3356a",
     "semantic_hash": ""
   },
   "apps/web/PRODUCT.md": {
@@ -300,9 +300,9 @@
     "semantic_hash": ""
   },
   "apps/web/src/main.jsx": {
-    "mtime": 1797562455.937372,
-    "seen": 1797562944.199418,
-    "ast_hash": "83ef814edf1759052a813fcd39aa6edb",
+    "mtime": 1797606171.5368474,
+    "seen": 1797606186.396408,
+    "ast_hash": "92890a934f0aa244e4cb280456c522ca",
     "semantic_hash": ""
   },
   "apps/web/src/routes.js": {
@@ -336,9 +336,9 @@
     "semantic_hash": ""
   },
   "apps/web/public/art/sello-rebis.webp": {
-    "mtime": 1797561191.3102806,
-    "seen": 1797562944.199456,
-    "ast_hash": "21abad239fede4b3e7d672bae51e1dee",
+    "mtime": 1797606148.608024,
+    "seen": 1797606186.39651,
+    "ast_hash": "e89a655a98eebf783dcef9279a781ebe",
     "semantic_hash": ""
   },
   "pnpm-lock.yaml": {
