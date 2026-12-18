@@ -12,19 +12,16 @@
   "scripts": {
     "build": "pnpm -r --if-present build",
     "test": "pnpm -r --if-present test",
-    "typecheck": "pnpm -r --if-present typecheck",
     "lint": "prettier --check .",
     "format": "prettier --write .",
     "forge:test": "forge test --root contracts",
     "forge:coverage": "forge coverage --root contracts",
     "vectors": "pnpm --filter @rebis/core --if-present vectors",
-    "rebis": "pnpm --filter @rebis/cli exec rebis"
+    "rebis": "node ./packages/cli/dist/index.js"
   },
   "devDependencies": {
-    "@types/node": "^24.0.0",
+    "esbuild": "^0.27.0",
     "prettier": "^3.0.0",
-    "tsup": "^8.0.0",
-    "typescript": "^5.9.0",
     "vitest": "^3.0.0"
   }
 }

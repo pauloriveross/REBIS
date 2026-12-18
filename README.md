@@ -78,7 +78,6 @@ Requisitos: Node `24.14.0`, pnpm `11.5.3`, Foundry `1.10.1` y solc `0.8.28`.
 ```bash
 pnpm install
 pnpm lint
-pnpm typecheck
 pnpm test
 pnpm build
 pnpm forge:test

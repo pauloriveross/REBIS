@@ -40,7 +40,7 @@ REBIS es un sistema de **detección** de manipulación de frontends estáticos y
 
 ## 2. Arquitectura del monorepo
 
-Un monorepo `pnpm` en TypeScript con un paquete `core` compartido; sin servidores propios, así que no hay nada que mantener en producción.
+Un monorepo `pnpm` en JavaScript con un paquete `core` compartido; sin servidores propios, así que no hay nada que mantener en producción.
 
 ```text
 rebis/
@@ -290,7 +290,7 @@ Sin wallet, la ficha sigue siendo de solo lectura. Si el tiempo aprieta, la cons
 
 ### Entrega
 
-- Vite + React + TypeScript + `viem`; sin framework de UI pesado ni estado global más allá de la URL y una caché local.
+- Vite + React + JavaScript + `viem`; sin framework de UI pesado ni estado global más allá de la URL y una caché local.
 - Se despliega en Cloudflare Pages y **se verifica a sí misma**: un banner muestra el estado de su propio release anclado.
 - `pnpm --filter @rebis/web build` y `pnpm --filter @rebis/web test`; los chequeos comparten los vectores de `core`, no se reimplementan.
 - El informe de la plataforma alimenta la demo y el `RUNBOOK.md`.

@@ -9,7 +9,7 @@ Este documento fija el comportamiento exacto de `WebIntegrityRegistry`. Los test
 - `id` es el `projectId` (`bytes32`).
 - Los `index` de la API externa son **0-based**. Los punteros guardados en storage (`latest`, `latestConfirmed`) son **índice + 1**, y `0` significa "ninguno".
 - "Admin vigente" es `Project.admin`. "Admin original" es el que firmó `registerProject`; solo viaja en el evento `ProjectRegistered` y no se guarda en storage.
-- Derivación exacta del id, idéntica en Solidity y en TypeScript:
+- Derivación exacta del id, idéntica en Solidity y en JavaScript:
   - Solidity: `keccak256(abi.encode(domain, msg.sender))` con `domain` como `string`.
   - viem: `keccak256(encodeAbiParameters([{type:'string'},{type:'address'}], [domain, adminOriginal]))`, con el `adminOriginal` obtenido del evento `ProjectRegistered` o de la configuración (no de storage).
   - Se usa `abi.encode` y no `abi.encodePacked`, para evitar colisiones por concatenación ambigua.

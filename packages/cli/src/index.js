@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * REBIS CLI.
+ * Interfaz de terminal de REBIS.
  *
  * Implementación pendiente: build, anchor, verify y watch.
  * Ver spec/cli-output.md.

@@ -5,8 +5,7 @@
   "type": "module",
   "main": "./dist/index.js",
   "scripts": {
-    "build": "tsup src/index.ts --format esm --clean",
-    "typecheck": "tsc --noEmit",
+    "build": "esbuild src/index.js --bundle --platform=browser --format=esm --outfile=dist/index.js",
     "test": "vitest run --passWithNoTests"
   },
   "dependencies": {

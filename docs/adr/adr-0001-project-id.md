@@ -15,7 +15,7 @@ Cada proyecto necesita un identificador estable que el TXT DNS pueda publicar. S
 - Rotar el admin no cambia el id ni rompe la verificación.
 - Registrar el dominio de otro crea un id distinto: el atacante no puede ocupar el id legítimo. Solo el dueño del DNS puede publicar un TXT que lo apunte.
 - Se usa `abi.encode` y no `abi.encodePacked` para evitar colisiones por concatenación ambigua.
-- Hay que mantener idéntica la derivación en Solidity y en TypeScript; los vectores de prueba se generan con `cast` (ver `manifest-v2.md` §9).
+- Hay que mantener idéntica la derivación en Solidity y en JavaScript; los vectores de prueba se generan con `cast` (ver `manifest-v2.md` §9).
 - Un atacante con control del DNS puede publicar un TXT con **su** proyecto. Mitigación: `watch` fija `project` y `admin` en su configuración.
 
 ## Alternativas descartadas

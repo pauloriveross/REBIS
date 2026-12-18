@@ -15,9 +15,8 @@ Versiones observadas en la máquina de desarrollo al escribir este documento:
 | git | `2.53.0` | — |
 | Foundry | `1.10.1` (binario nativo de Windows; en CI se fija por versión) | `foundry-toolchain` en CI |
 | solc | `0.8.28` | `foundry.toml` |
-| TypeScript | `5.9.x` | `package.json` |
 | vitest | `3.x` | `package.json` |
-| tsup | `8.x` | `package.json` |
+| esbuild | `0.27.x` | `package.json` |
 | viem | `2.x` | `package.json` |
 | parse5 | `7.x` | `package.json` |
 | canonicalize | `2.x` | `package.json` |
@@ -44,15 +43,15 @@ rebis/
 │   │   ├── unit/
 │   │   ├── fuzz/
 │   │   └── invariant/
-│   ├── script/                    # pendiente: Deploy.s.sol
+│   ├── script/Deploy.s.sol
 │   ├── foundry.toml
 │   └── remappings.txt
 ├── packages/
-│   ├── core/                      # JCS, hashing, dominio, proyección, ABI, tipos (placeholder)
+│   ├── core/                      # ABI; lógica compartida pendiente
 │   ├── cli/                       # binario `rebis` (placeholder)
 │   └── sw-verifier/               # Service Worker (placeholder)
 ├── apps/
-│   └── web/                       # plataforma estática (v1: solo DNS por DoH)
+│   └── web/                       # portada estática en React
 ├── action/                        # Composite GitHub Action (pendiente: action.yml)
 ├── fixtures/                      # vacío; HTML real de Cloudflare, Netlify y Pages
 ├── demo-site/                     # vacío; dogfooding
@@ -61,7 +60,6 @@ rebis/
 ├── package.json
 ├── pnpm-workspace.yaml
 ├── pnpm-lock.yaml
-├── tsconfig.base.json
 ├── .opencode/                     # skill + plugin de Graphify para OpenCode
 ├── graphify-out/                  # grafo versionado (graph.json, graph.html, reporte)
 ├── .nvmrc
@@ -76,7 +74,7 @@ rebis/
 
 | Paquete | Nombre | Responsabilidad |
 | --- | --- | --- |
-| `packages/core` | `@rebis/core` | JCS, SHA-384, normalización de dominio, `projectId`, proyección HTML, ABI, tipos y vectores |
+| `packages/core` | `@rebis/core` | JCS, SHA-384, normalización de dominio, `projectId`, proyección HTML, ABI y vectores |
 | `packages/cli` | `@rebis/cli` | `rebis build`, `rebis anchor`, `rebis verify`, `rebis watch` |
 | `packages/sw-verifier` | `@rebis/sw-verifier` | Service Worker report/strict |
 | `apps/web` | `@rebis/web` | Plataforma estática: verificador, ficha de proyecto, historial y consola de administración |
@@ -84,7 +82,7 @@ rebis/
 
 `core` no depende de `viem` para la lógica pura de hashing; `viem` se usa en la capa de lectura de cadena y en el ABI. El Service Worker y la plataforma web importan `core`, nunca duplican la lógica.
 
-Estado actual: `packages/core`, `packages/cli` y `packages/sw-verifier` son placeholders (`src/index.ts`); `viem`, `parse5` y `canonicalize` todavía no están instalados. `apps/web` implementa solo consulta DNS por DoH y rutas SPA (sin lecturas on-chain); mientras `@rebis/core` no exista, la normalización y el parseo DNS viven en `apps/web/src/dns.ts`. `action/action.yml`, `contracts/script/Deploy.s.sol`, `.github/workflows/`, `fixtures/` y `demo-site/` están pendientes o vacíos.
+Estado actual: `packages/core`, `packages/cli` y `packages/sw-verifier` tienen puntos de entrada `src/index.js`; `core` también contiene el ABI del registro. `viem`, `parse5` y `canonicalize` todavía no están instalados. `apps/web` contiene la portada pública en React. `action/action.yml`, `.github/workflows/`, `fixtures/` y `demo-site/` están pendientes o vacíos.
 
 ### 2.2 `pnpm-workspace.yaml`
 
@@ -96,35 +94,11 @@ packages:
 
 La Action no se incluye: es un composite action con su propio `action.yml`.
 
-## 3. TypeScript
+## 3. JavaScript
 
-`tsconfig.base.json`:
-
-```json
-{
-  "compilerOptions": {
-    "target": "ES2022",
-    "module": "NodeNext",
-    "moduleResolution": "NodeNext",
-    "lib": ["ES2022", "DOM"],
-    "strict": true,
-    "noUncheckedIndexedAccess": true,
-    "exactOptionalPropertyTypes": true,
-    "noImplicitOverride": true,
-    "declaration": true,
-    "declarationMap": true,
-    "sourceMap": true,
-    "esModuleInterop": true,
-    "skipLibCheck": true,
-    "forceConsistentCasingInFileNames": true
-  }
-}
-```
-
-- `packages/cli` usa `tsup` para producir ESM y el `bin` `rebis`.
-- Los tests usan `vitest`. Los vectores de `core/test-vectors.json` se ejecutan en un test dedicado.
-- `packages/sw-verifier` se compila a un solo archivo `sw.js` sin dependencias de Node.
-- No se usa `any` implícito; un `any` explícito se justifica en el PR.
+- Los paquetes usan módulos ES (`"type": "module"`) con entradas en `src/index.js`. esbuild genera `dist/index.js` en cada paquete.
+- El build del CLI apunta a Node y conserva el ejecutable `rebis`. El del Service Worker apunta al navegador y agrupa sus dependencias.
+- La portada usa JavaScript y JSX con Vite. Los tests de los paquetes usan Vitest.
 
 ## 4. Foundry
 
@@ -166,7 +140,7 @@ Tres jobs en GitHub Actions:
 
 | Job | Comandos | Criterio |
 | --- | --- | --- |
-| `web` | `pnpm install --frozen-lockfile`, `pnpm lint`, `pnpm typecheck`, `pnpm test` | Verde |
+| `web` | `pnpm install --frozen-lockfile`, `pnpm lint`, `pnpm build`, `pnpm test` | Verde |
 | `contracts` | `forge fmt --check`, `forge test`, `forge coverage`, `slither` | Verde y cobertura ≥ 95 % |
 | `vectors` | `pnpm vectors` (compara `core` con `cast`) | Todos los vectores coinciden |
 
@@ -184,8 +158,7 @@ Reglas:
 | --- | --- |
 | `pnpm install` | Instala el workspace |
 | `pnpm build` | Compila `@rebis/web`, `core`, `cli` y `sw-verifier` |
-| `pnpm test` | Tests de TypeScript (hoy sin tests; los paquetes usan `--passWithNoTests`) |
-| `pnpm typecheck` | `tsc --noEmit` en todo el workspace |
+| `pnpm test` | Tests de JavaScript (hoy sin tests; los paquetes usan `--passWithNoTests`) |
 | `pnpm lint` | Prettier en modo check (sin ESLint por ahora) |
 | `pnpm format` | Prettier en modo write |
 | `pnpm forge:test` | `forge test` en `contracts/` |
@@ -221,4 +194,4 @@ Reglas:
 - **Versión exacta de solc:** `0.8.28` es la objetivo; si Foundry recomienda otra estable al iniciar, se actualiza con un ADR y se revalidan los vectores.
 - **Runner de tests:** vitest. Si el Service Worker necesita un entorno de navegador, se añade Playwright solo para `sw-verifier`, no para `core`.
 - **Versionado de paquetes:** sin Changesets en v1; se publica `@rebis/cli` con provenance y versión manual.
-- **Cobertura de TypeScript:** no se fija un umbral global en v1; se exige cobertura de `core` y de los caminos de decisión de `verify`.
+- **Cobertura de JavaScript:** no se fija un umbral global en v1; se exige cobertura de `core` y de los caminos de decisión de `verify`.
