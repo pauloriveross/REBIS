@@ -33,7 +33,7 @@ El registro DNS **TXT `_webintegrity.<dominio>`** publica el `projectId` (no la 
 | `packages/core/`        | JCS, SHA-384, normalización de dominio, `projectId` y proyección HTML  |
 | `packages/cli/`         | `build`, `anchor`, `verify` y `watch`                                  |
 | `packages/sw-verifier/` | Service Worker que verifica assets en runtime                          |
-| `apps/web/`             | Verificar sitios, revisar hashes, releases e historial                 |
+| `apps/web/`             | Portada pública del proyecto                                           |
 | `action/`               | GitHub Action que envuelve el CLI                                      |
 
 ## El contrato
@@ -59,7 +59,9 @@ El estado global es el peor de los chequeos (`FAIL` > `ERROR` > `PENDING` > `WAR
 
 ## Estado actual
 
-Contrato implementado con **50 tests** (0 fallos): unitarios, layout, fuzz e invariantes. Cobertura del contrato: **98.48% de líneas** y **100% de ramas**; layout 3 + 2 verificado. Los invariantes corren **256 runs × 64 llamadas (16,384)** sin reverts. Slither 0.11.6 analizó el contrato sin hallazgos (102 detectores, 0 resultados). La plataforma web (`apps/web`) tiene una primera versión estática que consulta el registro DNS por DoH y expone rutas SPA; las fichas de proyecto/versión aún no leen el contrato. Pendiente: despliegue en Base Sepolia, `@rebis/core`, CLI, Service Worker y verificación completa en la web.
+Contrato implementado con **54 tests** (0 fallos): unitarios, layout, fuzz e invariantes. Cobertura del contrato: **98.48% de líneas** y **100% de ramas**; layout 3 + 2 verificado. Los invariantes corren **256 runs × 64 llamadas (16,384)** sin reverts. Slither 0.11.6 analizó el contrato sin hallazgos (102 detectores, 0 resultados). El historial registra un despliegue del contrato en testnet.
+
+`apps/web` contiene la portada estática en React y JavaScript. Pendientes: `@rebis/core`, CLI, Service Worker y verificación desde la web.
 
 ## Documentación
 

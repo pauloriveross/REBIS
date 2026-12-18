@@ -1,23 +1,5 @@
-# Product
+# Producto
 
-<!-- impeccable:product-schema 1 -->
+REBIS propone registrar una huella por versión para que cualquiera pueda cotejar un sitio con lo que se publicó. La portada está dirigida a personas que quieren entender ese proceso y consultar el código del proyecto.
 
-## Platform
-
-web
-
-## Users
-
-Anyone checking whether a public domain has a REBIS record. The domain lookup is the primary action; no wallet is needed.
-
-## Product Purpose
-
-REBIS links a public domain to a project so published versions can be compared with the site a visitor receives.
-
-## Capabilities and Constraints
-
-The web app currently checks the REBIS DNS TXT record using Cloudflare and Google. A DNS result can be downloaded as JSON or opened at a shareable report URL. The other verification steps are shown to explain the full process; the current web report does not verify the integrity of the site.
-
-## Brand Commitments
-
-Preserve the existing REBIS color palette.
+El contrato del registro está implementado. La portada es informativa: el flujo completo de publicación, comprobación y monitoreo se describe como parte del proyecto en desarrollo.
