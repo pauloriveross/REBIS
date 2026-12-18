@@ -59,7 +59,7 @@ El estado global es el peor de los chequeos (`FAIL` > `ERROR` > `PENDING` > `WAR
 
 ## Estado actual
 
-Contrato implementado con **50 tests** (0 fallos): unitarios, layout, fuzz e invariantes. Cobertura del contrato: **98.48% de líneas** y **100% de ramas**; layout 3 + 2 verificado. Los invariantes corren **256 runs × 64 llamadas (16,384)** sin reverts. La plataforma web (`apps/web`) tiene una primera versión estática que consulta el registro DNS por DoH y expone rutas SPA; las fichas de proyecto/versión aún no leen el contrato. Pendiente: Slither, despliegue en Base Sepolia, `@rebis/core`, CLI, Service Worker y verificación completa en la web.
+Contrato implementado con **50 tests** (0 fallos): unitarios, layout, fuzz e invariantes. Cobertura del contrato: **98.48% de líneas** y **100% de ramas**; layout 3 + 2 verificado. Los invariantes corren **256 runs × 64 llamadas (16,384)** sin reverts. Slither 0.11.6 analizó el contrato sin hallazgos (102 detectores, 0 resultados). La plataforma web (`apps/web`) tiene una primera versión estática que consulta el registro DNS por DoH y expone rutas SPA; las fichas de proyecto/versión aún no leen el contrato. Pendiente: despliegue en Base Sepolia, `@rebis/core`, CLI, Service Worker y verificación completa en la web.
 
 ## Documentación
 
