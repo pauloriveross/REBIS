@@ -1,5 +1,6 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { createRoot } from 'react-dom/client';
+import { Medallion } from './medallion';
 import { matchRoute } from './routes';
 import './styles.css';
 
@@ -18,14 +19,11 @@ function Brand({ onClick }) {
 }
 
 function Hero() {
+  const [ready, setReady] = useState(false);
+
   return (
-    <section className="frame hero" aria-labelledby="titulo">
-      <div className="hero-seal" aria-hidden="true">
-        <div className="hero-seal-coin">
-          <img src={seal} width="700" height="700" alt="" fetchPriority="high" />
-          <img className="hero-seal-back" src={seal} width="700" height="700" alt="" />
-        </div>
-      </div>
+    <section className="frame hero" data-waiting={ready ? undefined : ''} aria-labelledby="titulo">
+      <Medallion poster={seal} onReady={setReady} />
       <div className="hero-mark">
         <span className="hero-mark-echo" aria-hidden="true">
           REBIS
