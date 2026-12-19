@@ -289,7 +289,7 @@ revoked:       false
 confirmed:     true
 ```
 
-### Estado on-chain al cerrar este documento
+### Estado on-chain tras el anclaje
 
 ```text
 releaseCount:    1
@@ -301,37 +301,127 @@ balance registry: 0 ETH
 
 ## 8. Costo acumulado
 
+Flujo del demo:
+
 | Operación | Gas | Costo (ETH) |
 | --- | --- | --- |
 | Deploy del contrato | 1,331,989 | 0.000006659946331989 |
-| `registerProject` | 76,311 | 0.000000457866 |
-| `anchorRelease` | 101,694 | 0.000000610164 |
-| **Total** | — | **≈ 0.00000773** |
+| `registerProject` (`randoribjj.cl`) | 76,311 | 0.000000457866 |
+| `anchorRelease` (`v1`) | 101,694 | 0.000000610164 |
 
-Todo el flujo de prueba costó menos de un centavo de ETH.
+Experimento de gas (§9):
 
-## 9. Spike S4 (gas): estado parcial
-
-| Operación | Gas | Estado |
+| Operación | Gas | Costo (ETH) |
 | --- | --- | --- |
-| `registerProject` | 76,311 | Medido |
-| `anchorRelease` | 101,694 | Medido |
-| `confirmRelease` | — | Bloqueado: falta un deployer distinto del admin |
-| `revokeRelease` | — | Pendiente |
-| `revokeRange` N = 10 | — | Pendiente |
-| `revokeRange` N = 50 | — | Pendiente |
-| `revokeRange` N = 100 | — | Pendiente |
+| `registerProject` (`gas.randoribjj.cl`) | 77,011 | 0.000000462066 |
+| 161 × `anchorRelease` | 13,642,350 | 0.000081854100 |
+| 4 × revocaciones | 1,291,557 | 0.000007749342 |
 
-El spike no se cierra con estos dos números: `spec/contract-states.md` §10 deja abierto el límite máximo de `revokeRange`, y la propuesta es fijarlo con las mediciones de 10, 50 y 100 releases.
+**Total: ≈ 0.0000978 ETH.** Todo el flujo de prueba, incluida la siembra de 161 releases, costó menos de una décima de milésima de ETH.
+
+## 9. Spike S4 (gas)
+
+### 9.1 Proyecto de medición
+
+Las pruebas destructivas van en un proyecto aparte para no revocar el release del demo.
+
+| Campo | Valor |
+| --- | --- |
+| Dominio | `gas.randoribjj.cl` |
+| `projectId` | `0xbcb6bfb40d3fb790d9918e3dceaca542cb365df07cd2f359689344975b3967e6` |
+| Tx de registro | `0xc0d9b9cbeb0c0197c2c07df42745b6c157c2f1f020b4a1604230bff9016acb2a` |
+| Bloque | `73592807` |
+| Gas de `registerProject` | `77,011` |
+| `requireConfirmation` | `false` |
+
+Los `77,011` gas frente a los `76,311` de `randoribjj.cl` son los cuatro caracteres extra del subdominio, que van en calldata y en el evento.
+
+La siembra se hizo con `contracts/script/SeedGas.s.sol`, que lee `releaseCount` y ancla hasta el objetivo, así que se puede reanudar sin duplicar índices:
+
+```powershell
+forge script script/SeedGas.s.sol:SeedGas --rpc-url base_sepolia --broadcast --slow
+```
+
+| Dato | Valor |
+| --- | --- |
+| Releases sembrados | 161 |
+| Transacciones | 161 |
+| Gas total | `13,642,350` |
+| Costo | ≈ `0.0000819 ETH` |
+
+### 9.2 Resultados
+
+Cada rango termina justo bajo el puntero vigente, así que todos pagan el recálculo de `latest` y `latestConfirmed`. Es el peor caso, no el camino barato.
+
+| Operación | N | Gas | Gas por release |
+| --- | --- | --- | --- |
+| `registerProject` | — | 76,311 | — |
+| `anchorRelease` (índice 0) | 1 | 101,730 | — |
+| `anchorRelease` (append) | 1 | ~84,620 | — |
+| `revokeRelease` (el más nuevo) | 1 | 40,943 | 40,943 |
+| `revokeRange(150,159)` | 10 | 106,382 | 10,638 |
+| `revokeRange(100,149)` | 50 | 394,022 | 7,880 |
+| `revokeRange(0,99)` | 100 | 750,210 | 7,502 |
+
+Transacciones:
+
+| Llamada | Tx | Bloque |
+| --- | --- | --- |
+| `revokeRelease(160)` | `0x8923ed5029b4b3570ed00a8c3480794724d633f155108bedc1f3b97c0c33fe0b` | `73597342` |
+| `revokeRange(150,159)` | `0x706d3482af1e2df1a3f9bdc6f179d038d9df710d52740580d9a886bd568b4fc1` | `73597348` |
+| `revokeRange(100,149)` | `0xe629feb40ea07eeb6deecc7f5909b138815acde1dda0f4487d61f0a852c4b48d` | `73597355` |
+| `revokeRange(0,99)` | `0x3a836dec5a7212887db385abb61ffb2e2a39480c6dc0e346d5a5f2587881a074` | `73597361` |
+
+### 9.3 Lectura
+
+Ajuste lineal: `gas ≈ 35,000 + 7,150 × N`.
+
+| N | Medido | Modelo | Error |
+| --- | --- | --- | --- |
+| 10 | 106,382 | 106,500 | −0.1% |
+| 50 | 394,022 | 392,500 | +0.4% |
+| 100 | 750,210 | 750,000 | +0.03% |
+
+No hay comportamiento cuadrático. El recálculo de punteros escanea hacia atrás, pero los slots que recorre ya fueron escritos por el mismo bucle, así que son **warm** (~100 gas) y no cold (~2,100). Ese era el riesgo del diseño y no se materializó.
+
+Comparación con revocar de a uno:
+
+```text
+100 × revokeRelease  = 4,094,300 gas
+revokeRange(0,99)    =   750,210 gas
+```
+
+El lote es **5.5× más barato** que 100 transacciones individuales.
+
+### 9.4 Corrección de `anchorRelease`
+
+El `101,694` medido en el primer anclaje no es el costo de régimen. Del broadcast de la siembra:
+
+```text
+índice 0:      101,730 gas   (punteros 0 → 1, SSTORE de cero a distinto de cero)
+índice 1..160: ~84,620 gas   (SSTORE de distinto de cero a distinto de cero)
+```
+
+El anclaje normal es ~**84.6k**, un 17% menos que el primer release del proyecto.
+
+### 9.5 Estado tras las pruebas
+
+```text
+releaseCount:    161
+latest:          0
+latestConfirmed: 0
+getLatest:       revierte NoRelease
+```
+
+Los 161 releases quedaron revocados. Para volver a medir hay que registrar otro proyecto o sembrar de nuevo.
+
+El límite máximo de `revokeRange` quedó cerrado en `spec/contract-states.md` §10.1: **sin tope on-chain**; límite operativo de **100 releases por llamada**. El contrato no se toca y todo lo desplegado sigue válido.
 
 ## 10. Próximos pasos
 
-1. **Proyecto de gas `gas.randoribjj.cl`.** Registrarlo con admin/deployer `0x97dD...BB2` y `requireConfirmation = false`, para no revocar el release del demo.
-2. **Sembrar 161 releases.** Uno se revoca con `revokeRelease` y los otros 160 se reparten en los tres rangos: `revokeRange(0,9)`, `revokeRange(10,59)` y `revokeRange(60,159)`.
-3. **Medir `revokeRange`** con N = 10, 50 y 100 y fijar el límite en `spec/contract-states.md`.
-4. **Segunda cuenta deployer.** Generar y fondear una wallet aparte para medir `confirmRelease` y ejercitar el flujo `requireConfirmation = true` de punta a punta.
-5. **Actualizar `README.md`** con la dirección, la red y el estado de verificación.
-6. **Corte vertical.** `@rebis/core` con JCS, SHA-384, normalización de dominio y `projectId`, más `build`/`anchor`/`verify` sobre un asset real de `randoribjj.cl`.
+1. **Segunda cuenta deployer.** Generar y fondear una wallet aparte para medir `confirmRelease` y ejercitar el flujo `requireConfirmation = true` de punta a punta.
+2. **Actualizar `README.md`** con la dirección, la red y el estado de verificación.
+3. **Corte vertical.** `@rebis/core` con JCS, SHA-384, normalización de dominio y `projectId`, más `build`/`anchor`/`verify` sobre un asset real de `randoribjj.cl`.
 
 ## 11. Comandos de consulta
 
@@ -371,15 +461,22 @@ cast abi-decode "getProject(bytes32)((address,address,address,bool,uint32,uint32
 | 2026-12-18 ~00:55 | Verificación Sourcify | `exact_match` |
 | 2026-12-18 23:55:15 | `registerProject("randoribjj.cl", …)` | `projectId` `0x2755...235e`, 76,311 gas |
 | 2026-12-18 23:59:27 | `anchorRelease(…, "v1")` | índice `0`, confirmado, 101,694 gas |
-| 2026-12-18 ~00:00 | `getLatest(projectId)` | índice `0`, `revoked=false`, `confirmed=true` |
+| 2026-12-19 ~00:00 | `getLatest(projectId)` | índice `0`, `revoked=false`, `confirmed=true` |
+| 2026-12-19 00:33:50 | `registerProject("gas.randoribjj.cl", …)` | `projectId` `0xbcb6...67e6`, 77,011 gas |
+| 2026-12-19 ~00:40 | `SeedGas` | 161 releases, 13,642,350 gas |
+| 2026-12-19 00:48:57 | `revokeRelease(160)` | 40,943 gas |
+| 2026-12-19 00:48:58 | `revokeRange(150,159)` | N=10, 106,382 gas |
+| 2026-12-19 00:48:59 | `revokeRange(100,149)` | N=50, 394,022 gas |
+| 2026-12-19 00:49:01 | `revokeRange(0,99)` | N=100, 750,210 gas |
 
 ## 14. Referencias
 
 - `contracts/src/WebIntegrityRegistry.sol`: contrato desplegado.
 - `contracts/script/Deploy.s.sol`: script de deploy.
+- `contracts/script/SeedGas.s.sol`: siembra reanudable para el spike S4.
 - `contracts/foundry.toml`: RPC, Etherscan, solc y perfiles de test.
 - `contracts/.env.example`: plantilla de variables.
 - `packages/core/abi/WebIntegrityRegistry.json`: ABI exportado.
-- `spec/contract-states.md`: estados, funciones y decisión abierta de `revokeRange`.
+- `spec/contract-states.md`: estados, funciones y decisión del límite de `revokeRange` (§10.1).
 - `docs/prerrequisitos.md`: spike S4 y corte vertical.
 - `docs/TOOLCHAIN.md`: versiones y estructura del repo.

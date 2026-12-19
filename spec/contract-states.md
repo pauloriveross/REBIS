@@ -78,7 +78,7 @@ Todas las funciones, salvo `registerProject` y las vistas, revierten `ProjectNot
 | `anchorRelease(id, manifestHash, version)` | admin o deployer | `manifestHash != 0`; `version` ≤ 64 bytes | Agrega release; actualiza punteros según §3 y §4 | `ReleaseAnchored` |
 | `confirmRelease(id, index)` | admin | `index < releaseCount`; release no revocado y no confirmado | `confirmed = true`; actualiza `latestConfirmed` | `ReleaseConfirmed` |
 | `revokeRelease(id, index)` | admin | `index < releaseCount`; release no revocado | `revoked = true`; retrocede punteros si hace falta | `ReleaseRevoked` |
-| `revokeRange(id, from, to)` | admin | `from <= to < releaseCount` | Revoca todo el rango inclusivo, **omitiendo** los ya revocados; recalcula punteros una vez | un `ReleaseRevoked` por release revocado |
+| `revokeRange(id, from, to)` | admin | `from <= to < releaseCount`; límite operativo de 100 por llamada (§10.1) | Revoca todo el rango inclusivo, **omitiendo** los ya revocados; recalcula punteros una vez | un `ReleaseRevoked` por release revocado |
 | `getProject(id)` | vista | | Devuelve `admin`, `deployer`, `pendingAdmin`, `requireConfirmation`, `releaseCount`, `latest` y `latestConfirmed` | |
 | `getRelease(id, index)` | vista | `index < releaseCount` | Devuelve el release; revierte `IndexOutOfRange` | |
 | `getLatest(id)` | vista | | Devuelve índice y release, o revierte `NoRelease` si `latest == 0` | |
@@ -140,8 +140,32 @@ Release  slot 0: manifestHash (32)
 
 `releaseCount` como `uint32` admite unos 4.29 mil millones de releases, de sobra.
 
-## 10. Decisiones abiertas
+## 10. Decisiones cerradas
 
-- ¿Conviene un límite máximo al tamaño de `revokeRange` para acotar el gas? Propuesta: medir en Base Sepolia (spike) y fijarlo después, probablemente 100 releases por llamada.
+### 10.1 Límite de `revokeRange`
 
-Decisiones ya cerradas: `version` vacía permitida (es informativa y está cubierta por tests); `ProjectRegistered` emite también `deployer` y `requireConfirmation` (`read-api.md` §6); `adminOriginal` queda solo en el evento y no en storage (`read-api.md` §2).
+**No hay tope on-chain.** El límite es operativo: **100 releases por llamada**, y lo respeta el admin o el script que invoca la función. El contrato acepta cualquier rango válido (`from <= to < releaseCount`).
+
+Medido en Base Sepolia el 2026-12-19, con 161 releases sembrados y cada rango terminando bajo el puntero vigente (peor caso, con recálculo de `latest` y `latestConfirmed`):
+
+| N | Gas | Gas / release |
+| --- | --- | --- |
+| 1 (`revokeRelease`) | 40,943 | 40,943 |
+| 10 | 106,382 | 10,638 |
+| 50 | 394,022 | 7,880 |
+| 100 | 750,210 | 7,502 |
+
+Ajuste: `gas ≈ 35,000 + 7,150 × N`. No hay comportamiento cuadrático: el escaneo de punteros recorre slots que el mismo bucle ya escribió, así que son *warm* (~100 gas) y no *cold* (~2,100).
+
+Fundamento de la decisión:
+
+- El costo es lineal y predecible, así que no hay sorpresa de gas dentro del rango razonable.
+- Revocar más de 100 releases de una vez no corresponde a ningún flujo real: una respuesta a incidente revoca el último release o un puñado, y una limpieza se trocea.
+- Un rango desmesurado no corrompe estado ni pierde fondos: revierte por gas y se repite en lotes. Con 100.000 releases harían falta ~715M gas, muy por encima de un bloque.
+- El único que llama es el admin, que además es quien elige el rango.
+
+Se descartó agregar `MAX_RANGE` con `RangeTooLarge` al contrato: obliga a redesplegar, reverificar y volver a registrar los proyectos, y la guarda protege contra un error que el propio admin controla. Si en el futuro se despliega en mainnet con un bytecode distinto, esta decisión se revisa antes, asumiendo que el artefacto de mainnet diferiría del de testnet.
+
+### 10.2 Otras decisiones cerradas
+
+`version` vacía permitida (es informativa y está cubierta por tests); `ProjectRegistered` emite también `deployer` y `requireConfirmation` (`read-api.md` §6); `adminOriginal` queda solo en el evento y no en storage (`read-api.md` §2).

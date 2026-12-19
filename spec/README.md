@@ -79,7 +79,6 @@ Objetivo: congelar `contract-states.md`, `read-api.md`, `dns-txt.md`, `config.md
 | Decisión | Propuesta | Depende de | Spec |
 | --- | --- | --- | --- |
 | `graceWindowSeconds` por defecto | 1800 s | Spike S3 (puntualidad del cron) | `manifest-v2.md` §7, `config.md` |
-| Límite máximo de `revokeRange` | 100 releases | Spike S4 (gas) | `contract-states.md` §10 |
 | `--finality safe` por defecto en `--strict` | Sí, si la latencia es aceptable | Spike S4 | `cli-output.md` §5 |
 | Incluir `rel` en `htmlProjection` | Sí | — | `html-projection.md` §2 |
 | Adoptar las reglas de rechazo del HTML | Sí, semana 2 | — | `html-projection.md` §7 |
@@ -89,7 +88,7 @@ Objetivo: congelar `contract-states.md`, `read-api.md`, `dns-txt.md`, `config.md
 | `adminOriginal` en storage (4.º slot) | No; rechazada, queda solo en el evento | ADR 0007 | `read-api.md` §2 |
 | Cabeceras para Vercel/GitHub Pages | Fuera de v1 | — | `artifacts.md` §6 |
 
-Decisión ya cerrada en la implementación del contrato: `version` vacía permitida (es informativa y está cubierta por tests; ver `contract-states.md` §10).
+Decisiones ya cerradas en la implementación del contrato: `version` vacía permitida (es informativa y está cubierta por tests; ver `contract-states.md` §10.2); `revokeRange` con límite operativo de 100 releases por llamada, sin tope on-chain (spike S4; ver `contract-states.md` §10.1).
 
 ## 7. Cómo cambiar un spec
 
