@@ -317,7 +317,15 @@ Experimento de gas (§9):
 | 161 × `anchorRelease` | 13,642,350 | 0.000081854100 |
 | 4 × revocaciones | 1,291,557 | 0.000007749342 |
 
-**Total: ≈ 0.0000978 ETH.** Todo el flujo de prueba, incluida la siembra de 161 releases, costó menos de una décima de milésima de ETH.
+Sub-flujo de confirmación (§9.5):
+
+| Operación | Gas | Costo (ETH) |
+| --- | --- | --- |
+| `registerProject` (`confirm.randoribjj.cl`) | 77,755 | 0.000000466530 |
+| `anchorRelease` (por el deployer) | 101,499 | 0.000000608994 |
+| `confirmRelease(0)` | 37,237 | 0.000000223422 |
+
+**Total: ≈ 0.0000991 ETH.** Todo el flujo de prueba, incluida la siembra de 161 releases y el sub-flujo de confirmación, costó menos de una décima de milésima de ETH.
 
 ## 9. Spike S4 (gas)
 
@@ -362,6 +370,7 @@ Cada rango termina justo bajo el puntero vigente, así que todos pagan el recál
 | `revokeRange(150,159)` | 10 | 106,382 | 10,638 |
 | `revokeRange(100,149)` | 50 | 394,022 | 7,880 |
 | `revokeRange(0,99)` | 100 | 750,210 | 7,502 |
+| `confirmRelease` (sub-flujo §9.5) | 1 | 37,237 | — |
 
 Transacciones:
 
@@ -404,7 +413,47 @@ El `101,694` medido en el primer anclaje no es el costo de régimen. Del broadca
 
 El anclaje normal es ~**84.6k**, un 17% menos que el primer release del proyecto.
 
-### 9.5 Estado tras las pruebas
+### 9.5 Sub-flujo de confirmación (`requireConfirmation = true`)
+
+Ejercita el camino donde el **deployer** ancla y el **admin** confirma (ADR 0004). Hasta este punto nunca se había ejecutado, porque en `randoribjj.cl` y en `gas.randoribjj.cl` el admin y el deployer eran la misma cuenta y `requireConfirmation = true` era un no-op.
+
+Cuentas:
+
+| Rol | Dirección |
+| --- | --- |
+| Admin | `0x97dD653fFBdEA4e48A14d16B78eB26555f620BB2` |
+| Deployer | `0xED2711863e2eAbAB270739Ee54bc83E85aD8Fe7A` (fondeada con `0.001 ETH` por el admin) |
+
+Proyecto:
+
+| Campo | Valor |
+| --- | --- |
+| Dominio | `confirm.randoribjj.cl` |
+| `projectId` | `0x53e9883a016f30658e8c32060bee4143f8b998072cd797c4fdd97c620eaaf4b1` |
+| `requireConfirmation` | `true` |
+
+Secuencia, con gas y transacciones:
+
+| Paso | Firmante | Gas | Tx | Bloque (UTC) |
+| --- | --- | --- | --- | --- |
+| `registerProject("confirm.randoribjj.cl", deployer, true)` | admin | 77,755 | `0xaa2ed8abf42b8e6e770daee845f99fc25a7da39bd73e41ce6ac02904abd29d9c` | `74057330` (2026-12-20 02:22:14) |
+| `anchorRelease(id, hash, "v1")` | deployer | 101,499 | `0xdc9aaf8e47d60d8fc4496bbbcef8f9d50e6fe8d7bad5ac8103d83406d24a8b3b` | `74059003` (2026-12-20 02:27:49) |
+| `confirmRelease(id, 0)` | admin | 37,237 | `0x0e0b866db46265308334a4d2f4325df659a3a2fd2d54ac2586b1ae1ef1de5482` | `74059087` (2026-12-20 02:28:06) |
+
+Estado verificado tras el flujo:
+
+```text
+getProject:  admin 0x97dD…BB2, deployer 0xED27…Fe7A, pendingAdmin 0x0, requireConfirmation true, releaseCount 1, latest 1, latestConfirmed 1
+getRelease(0): manifestHash 0x9cbf0517…db22, revoked false, confirmed true
+getLatest:           índice 0, confirmed true
+getLatestConfirmed:  índice 0
+```
+
+El estado intermedio (entre `anchorRelease` y `confirmRelease`) no se consultó on-chain; por el contrato, antes de confirmar el release queda con `confirmed = false`, `latest = 1`, `latestConfirmed = 0` y `getLatestConfirmed` revierte `NoRelease`.
+
+Los `101,499` gas del `anchorRelease` por el deployer confirman la corrección de §9.4: es el primer release del proyecto y paga los SSTORE de punteros `0 → 1`, igual que los `101,730` de `gas.randoribjj.cl`.
+
+### 9.6 Estado tras las pruebas
 
 ```text
 releaseCount:    161
@@ -419,9 +468,7 @@ El límite máximo de `revokeRange` quedó cerrado en `spec/contract-states.md` 
 
 ## 10. Próximos pasos
 
-1. **Segunda cuenta deployer.** Generar y fondear una wallet aparte para medir `confirmRelease` y ejercitar el flujo `requireConfirmation = true` de punta a punta.
-2. **Actualizar `README.md`** con la dirección, la red y el estado de verificación.
-3. **Corte vertical.** `@rebis/core` con JCS, SHA-384, normalización de dominio y `projectId`, más `build`/`anchor`/`verify` sobre un asset real de `randoribjj.cl`.
+1. **Corte vertical.** `@rebis/core` con JCS, SHA-384, normalización de dominio y `projectId`, más `build`/`anchor`/`verify` sobre un asset real de `randoribjj.cl`.
 
 ## 11. Comandos de consulta
 
@@ -449,7 +496,8 @@ cast abi-decode "getProject(bytes32)((address,address,address,bool,uint32,uint32
 - **Ejecutar Foundry desde `contracts/`.** Los alias de `rpc_endpoints` y el `.env` se resuelven contra el directorio del proyecto.
 - **`--private-key` vs `.env`.** Con `vm.envUint` la llave no aparece en el historial del shell.
 - **Verificar el contrato no es verificar el proyecto.** Sourcify publica el bytecode; la propiedad del dominio se demuestra con el TXT.
-- **`requireConfirmation` con admin == deployer es un no-op.** No sirve para probar el flujo de confirmación.
+- **`requireConfirmation` con admin == deployer es un no-op.** No sirve para probar el flujo de confirmación. Para ejercitarlo, el `deployer` debe ser una cuenta distinta del admin; registrar el proyecto con esa dirección es parte del flujo.
+- **El `projectId` depende de `(domain, admin)`**, no del deployer: cambiar la cuenta deployer no cambia el `projectId`.
 - **`getLatest` revierte `NoRelease`** cuando no hay releases; es un revert esperado, no un fallo de red.
 - **`broadcast/` y `cache/` están ignorados por git.** El registro del deploy no se versiona; por eso este documento guarda los hashes.
 
@@ -468,6 +516,9 @@ cast abi-decode "getProject(bytes32)((address,address,address,bool,uint32,uint32
 | 2026-12-19 00:48:58 | `revokeRange(150,159)` | N=10, 106,382 gas |
 | 2026-12-19 00:48:59 | `revokeRange(100,149)` | N=50, 394,022 gas |
 | 2026-12-19 00:49:01 | `revokeRange(0,99)` | N=100, 750,210 gas |
+| 2026-12-20 02:22:14 | `registerProject("confirm.randoribjj.cl", deployer, true)` | `projectId` `0x53e9...4b1`, deployer `0xED27…Fe7A`, 77,755 gas |
+| 2026-12-20 02:27:49 | `anchorRelease(…, "v1")` por el deployer | índice `0`, 101,499 gas, aún sin confirmar |
+| 2026-12-20 02:28:06 | `confirmRelease(id, 0)` por el admin | 37,237 gas, `latestConfirmed = 1` |
 
 ## 14. Referencias
 

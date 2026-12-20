@@ -63,9 +63,22 @@ Contrato implementado con **54 tests** (0 fallos): unitarios, layout, fuzz e inv
 
 `apps/web` contiene la portada estática en React y JavaScript. Pendientes: `@rebis/core`, CLI, Service Worker y verificación desde la web.
 
+### Despliegue en Base Sepolia
+
+| Dato | Valor |
+| --- | --- |
+| Red | Base Sepolia (`chainId 84532`) |
+| Contrato | `0xcEBc836226d5DDa5706F07eE47024402bEa60Fd7` |
+| Verificación | Sourcify `exact_match` (`sourcify.dev/#/lookup/0xcEBc836226d5DDa5706F07eE47024402bEa60Fd7`) |
+| Proyecto demo | `randoribjj.cl` registrado, release `v1` anclado |
+| Spike S4 (gas) | `revokeRange` medido hasta N=100; límite operativo de 100 releases por llamada (`spec/contract-states.md` §10.1) |
+
+El detalle del deploy, el registro, el anclaje y las mediciones está en [`docs/despliegue-base-sepolia18-12-2026.md`](docs/despliegue-base-sepolia18-12-2026.md).
+
 ## Documentación
 
 - [`spec/`](spec/README.md): contrato, manifiesto, DNS, configuración y salida del CLI.
+- [`docs/despliegue-base-sepolia18-12-2026.md`](docs/despliegue-base-sepolia18-12-2026.md): deploy en Base Sepolia, registro del demo y spike S4.
 - [`docs/adr/`](docs/adr/): decisiones de arquitectura.
 - [`docs/TOOLCHAIN.md`](docs/TOOLCHAIN.md): versiones, workspace y CI.
 - [`apps/web/README.md`](apps/web/README.md): alcance de la plataforma web.
