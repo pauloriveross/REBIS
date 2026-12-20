@@ -22,7 +22,7 @@ export function Medallion({ poster, onReady }) {
     }, 2000);
 
     element.addEventListener('webglcontextlost', showPoster);
-    import('./medallion-renderer')
+    import('../js/medallion-renderer.js')
       .then(({ mountMedallion }) => mountMedallion(element, surface.current, signal))
       .then((cleanup) => {
         if (signal.aborted) {

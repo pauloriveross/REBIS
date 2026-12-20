@@ -1,6 +1,8 @@
+export const homePath = '/inicio';
+
 const routes = {
   '/': 'home',
-  '/inicio': 'home',
+  [homePath]: 'home',
 };
 
 export function matchRoute(pathname) {
