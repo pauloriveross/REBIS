@@ -126,9 +126,9 @@
     "semantic_hash": ""
   },
   "apps/web/README.md": {
-    "mtime": 1797727319.414816,
-    "seen": 1797780948.7358458,
-    "ast_hash": "ccf4746a2d2d04696e816b1887f51a82",
+    "mtime": 1797785823.2627432,
+    "seen": 1797785839.4828742,
+    "ast_hash": "a393d95979c9f5d944692cbf7a6492fe",
     "semantic_hash": ""
   },
   "apps/web/index.html": {
@@ -336,9 +336,9 @@
     "semantic_hash": ""
   },
   "apps/web/src/components/footer.jsx": {
-    "mtime": 1797780936.363669,
-    "seen": 1797780948.73582,
-    "ast_hash": "7fae120608ce663ee535c21d59572440",
+    "mtime": 1797789793.5450652,
+    "seen": 1797789802.4768798,
+    "ast_hash": "83af0a626c9f2b580bf2f56e19d26631",
     "semantic_hash": ""
   },
   "apps/web/src/components/hero.jsx": {
