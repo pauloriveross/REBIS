@@ -5,6 +5,7 @@ import { Navbar } from './components/navbar';
 import { NotFound } from './components/not-found';
 import { ProblemSection } from './components/problem-section';
 import { homePath, matchRoute } from './js/routes.js';
+import {ComoFunciona} from './components/como-funciona.jsx';
 
 export function App() {
   const isHome = matchRoute(location.pathname) === 'home';
@@ -35,6 +36,7 @@ export function App() {
           <>
             <Hero />
             <ProblemSection />
+            <ComoFunciona/>
           </>
         ) : (
           <NotFound />

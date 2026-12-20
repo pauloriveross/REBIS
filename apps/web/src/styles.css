@@ -1,3 +1,5 @@
+
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;1,400&family=Inter:wght@400;500&display=swap');
 @font-face {
   font-family: 'Bodoni Moda';
   src: url('/fonts/bodoni-moda.woff2') format('woff2');
@@ -387,6 +389,7 @@ a {
 @media (prefers-reduced-motion: no-preference) {
   .problem {
     --rule-duration: 250ms;
+    --ending-duration: 500ms;
   }
 
   .problem-label::after {
@@ -396,8 +399,8 @@ a {
 
   .problem-ending {
     transition:
-      opacity 220ms linear var(--rule-duration),
-      translate 220ms var(--ease-out) var(--rule-duration);
+      opacity var(--ending-duration) linear var(--rule-duration),
+      translate var(--ending-duration) var(--ease-out) var(--rule-duration);
   }
 
   .problem--pending .problem-label::after {
@@ -641,4 +644,136 @@ a {
   .hero-right {
     max-width: 30ch;
   }
+}
+
+.cp-slide {
+  --cp-red: #C8202F;
+  --cp-ink: #1C1C1E;
+  --cp-muted: #55555A;
+
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 100vh;
+  background: #fff;
+  border-top: 4px solid var(--cp-red);
+  padding: clamp(32px, 6vw, 96px) clamp(24px, 5.6vw, 110px);
+  font-family: 'Inter', system-ui, sans-serif;
+  color: var(--cp-ink);
+}
+
+.cp-eyebrow {
+  margin: 0;
+  color: var(--cp-red);
+  font-size: clamp(13px, 1.1vw, 17px);
+}
+
+.cp-title {
+  margin: clamp(32px, 6vw, 96px) 0 0;
+  font-family: 'Playfair Display', Georgia, serif;
+  font-weight: 400;
+  font-size: clamp(40px, 6.4vw, 104px);
+  line-height: 1.12;
+}
+
+.cp-title em {
+  display: block;
+  color: var(--cp-red);
+  font-style: italic;
+}
+
+.cp-title span {
+  display: block;
+  text-transform: uppercase;
+  color: var(--cp-ink);
+}
+
+.cp-sub {
+  margin: clamp(16px, 2vw, 28px) 0 0;
+  font-size: clamp(12px, 0.95vw, 15px);
+  color: var(--cp-ink);
+}
+
+.cp-steps {
+  list-style: none;
+  margin: clamp(40px, 5.5vw, 88px) 0 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: clamp(20px, 3vw, 48px);
+}
+
+.cp-num {
+  width: clamp(44px, 4.9vw, 78px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-family: 'Playfair Display', Georgia, serif;
+  font-size: clamp(14px, 1.3vw, 20px);
+  border: 1.5px dashed var(--cp-ink);
+  color: var(--cp-ink);
+  background: transparent;
+}
+
+.cp-num.active {
+  background: var(--cp-ink);
+  color: #fff;
+  border-style: solid;
+}
+
+.cp-step-title {
+  margin: clamp(14px, 1.8vw, 28px) 0 0;
+  font-family: 'Playfair Display', Georgia, serif;
+  font-weight: 400;
+  font-size: clamp(22px, 2.3vw, 36px);
+}
+
+.cp-step-text {
+  margin: 10px 0 0;
+  max-width: 34ch;
+  font-size: clamp(12px, 0.95vw, 15px);
+  line-height: 1.6;
+  color: var(--cp-muted);
+}
+
+.cp-steps[data-reveal='pending'] > li {
+  opacity: 0;
+  transform: translateY(12px);
+}
+
+.cp-steps[data-reveal='visible'] > li {
+  opacity: 1;
+  transform: translateY(0);
+  transition:
+    opacity 240ms var(--ease-out),
+    transform 240ms var(--ease-out);
+}
+
+.cp-steps[data-reveal='visible'] > li:nth-child(2) {
+  transition-delay: 70ms;
+}
+
+.cp-steps[data-reveal='visible'] > li:nth-child(3) {
+  transition-delay: 140ms;
+}
+
+.cp-steps[data-reveal='visible'] > li:nth-child(4) {
+  transition-delay: 210ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cp-steps[data-reveal='pending'] > li,
+  .cp-steps[data-reveal='visible'] > li {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}
+
+@media (max-width: 760px) {
+  .cp-steps { grid-template-columns: 1fr 1fr; row-gap: 36px; }
+}
+
+@media (max-width: 480px) {
+  .cp-steps { grid-template-columns: 1fr; }
 }
