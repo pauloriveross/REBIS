@@ -1,6 +1,6 @@
 # Portada web de REBIS
 
-Portada estática en React, JavaScript y Vite, basada en `Design.jpeg`. Incluye el hero y el pie de página.
+Portada estática en React, JavaScript y Vite, basada en `Design.jpeg`. Incluye el hero, la sección «El problema» y el pie de página.
 
 Desde la raíz del repositorio, con Node.js 24 o posterior:
 

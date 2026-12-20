@@ -27,6 +27,7 @@
   --red: #c4121b;
   --red-dark: #a30b14;
   --serif: 'Bodoni Moda', Georgia, serif;
+  --ease-out: cubic-bezier(0.25, 0.46, 0.45, 0.94);
   font-family: 'DM Sans', sans-serif;
   color: var(--ink);
   background: var(--paper);
@@ -163,7 +164,6 @@ a {
 }
 
 .hero {
-  --ease-out: cubic-bezier(0.25, 0.46, 0.45, 0.94);
   position: relative;
   isolation: isolate;
   display: grid;
@@ -334,6 +334,110 @@ a {
   font-size: 0.78rem;
 }
 
+.problem {
+  padding-block: clamp(3rem, 6.75vw, 6rem);
+  background: var(--red);
+  color: var(--paper);
+}
+
+.problem-label {
+  position: relative;
+  margin: 0 0 clamp(1.7rem, 4vw, 3.75rem);
+  padding-bottom: calc(0.75rem + 1px);
+  font-size: 0.95rem;
+  font-weight: 650;
+}
+
+.problem-label::after {
+  position: absolute;
+  inset: auto 0 0;
+  height: 1px;
+  background: #ffffff8c;
+  content: '';
+}
+
+.problem-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr);
+  gap: clamp(1.5rem, 6vw, 6rem);
+}
+
+.problem-headline {
+  font: 500 clamp(2.5rem, 5.4vw, 5.75rem) / 1 var(--serif);
+  letter-spacing: -0.03em;
+}
+
+.problem-headline > * {
+  display: block;
+}
+
+.problem-headline span {
+  text-transform: uppercase;
+}
+
+.problem-ending {
+  transition: opacity 220ms linear;
+}
+
+.problem--pending .problem-ending {
+  opacity: 0;
+  transition: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .problem {
+    --rule-duration: 250ms;
+  }
+
+  .problem-label::after {
+    clip-path: inset(0);
+    transition: clip-path var(--rule-duration) var(--ease-out);
+  }
+
+  .problem-ending {
+    transition:
+      opacity 220ms linear var(--rule-duration),
+      translate 220ms var(--ease-out) var(--rule-duration);
+  }
+
+  .problem--pending .problem-label::after {
+    clip-path: inset(0 100% 0 0);
+    transition: none;
+  }
+
+  .problem--pending .problem-ending {
+    translate: 0 -0.5rem;
+  }
+}
+
+.problem-copy {
+  max-width: 48ch;
+  font-size: clamp(1rem, 1.4vw, 1.2rem);
+  line-height: 1.55;
+}
+
+.problem-cases-label {
+  margin-top: 1.4rem;
+  font-size: 0.82rem;
+  font-weight: 650;
+}
+
+.problem-cases {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin: 0.65rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.problem-cases li {
+  padding: 0.25rem 0.75rem;
+  border: 1px solid #ffffff8c;
+  border-radius: 999px;
+  font-size: 0.82rem;
+}
+
 .site-footer {
   background: var(--ink);
   color: var(--paper);
@@ -356,6 +460,10 @@ a {
 }
 
 @media (max-width: 48rem) {
+  .problem-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
   .hero {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     grid-template-rows: auto;
