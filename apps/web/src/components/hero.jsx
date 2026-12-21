@@ -6,15 +6,18 @@ const contractUrl = `${repositoryUrl}/blob/main/contracts/src/WebIntegrityRegist
 
 export function Hero() {
   const [ready, setReady] = useState(false);
+  const echoLayers = [1, 2, 3, 4, 5, 6, 7];
 
   return (
     <section className="frame hero" data-waiting={ready ? undefined : ''} aria-labelledby="titulo">
       <Medallion poster={sealImage} onReady={setReady} />
       <div className="hero-mark">
-        <span className="hero-mark-echo" aria-hidden="true">
-          REBIS
-        </span>
-        <h1 id="titulo">REBIS</h1>
+        {echoLayers.map((layer) => (
+  <span key={layer} className="hero-mark-echo" style={{ '--layer': layer }} aria-hidden="true">
+    REBIS
+  </span>
+))}
+<h1 id="titulo">REBIS</h1>
       </div>
       <div className="hero-left">
         <p className="hero-line">
