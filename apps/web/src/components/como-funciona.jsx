@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { useLayoutEffect, useRef } from "react";
 
 const steps = [
   {
@@ -19,31 +19,89 @@ const steps = [
   },
 ];
 
-export function ComoFunciona() {
-  const listRef = useRef(null);
-  const [visible, setVisible] = useState(false);
+const repeatDelay = 4000;
 
-  // Dispara la animación de los pasos una sola vez, al entrar en pantalla
-  useEffect(() => {
-    const el = listRef.current;
-    if (!el) return;
+export function ComoFunciona() {
+  const labelRef = useRef(null);
+  const listRef = useRef(null);
+
+  useLayoutEffect(() => {
+    if (!("IntersectionObserver" in window)) return;
+
+    const label = labelRef.current;
+    const list = listRef.current;
+    const lastCheck = list.querySelector("li:last-child .cp-num svg");
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    let listInView = false;
+    let replayTimeout;
+
+    function playSteps() {
+      list.dataset.reveal = "pending";
+      // Apply the reset before starting the next CSS transition.
+      void getComputedStyle(lastCheck).opacity;
+      list.dataset.reveal = "visible";
+    }
+
+    function syncPlayback() {
+      clearTimeout(replayTimeout);
+
+      if (listInView && !document.hidden && !reducedMotion.matches) {
+        playSteps();
+      } else {
+        delete list.dataset.reveal;
+      }
+    }
+
+    function handleStepEnd(event) {
+      if (event.propertyName !== "opacity") return;
+
+      if (list.dataset.reveal === "resetting") {
+        list.dataset.reveal = "visible";
+      } else if (list.dataset.reveal === "visible") {
+        replayTimeout = window.setTimeout(() => {
+          list.dataset.reveal = "resetting";
+        }, repeatDelay);
+      }
+    }
+
     const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) {
-          setVisible(true);
-          observer.disconnect();
+      (entries) => {
+        for (const { isIntersecting, target } of entries) {
+          if (target === list && isIntersecting !== listInView) {
+            listInView = isIntersecting;
+            syncPlayback();
+          } else if (target === label && isIntersecting) {
+            label.dataset.reveal = "visible";
+            observer.unobserve(label);
+          }
         }
       },
       { threshold: 0.25 }
     );
-    observer.observe(el);
-    return () => observer.disconnect();
+
+    label.dataset.reveal = "pending";
+    list.dataset.reveal = "pending";
+    observer.observe(label);
+    observer.observe(list);
+    lastCheck.addEventListener("transitionend", handleStepEnd);
+    reducedMotion.addEventListener("change", syncPlayback);
+    document.addEventListener("visibilitychange", syncPlayback);
+
+    return () => {
+      observer.disconnect();
+      clearTimeout(replayTimeout);
+      lastCheck.removeEventListener("transitionend", handleStepEnd);
+      reducedMotion.removeEventListener("change", syncPlayback);
+      document.removeEventListener("visibilitychange", syncPlayback);
+    };
   }, []);
 
   return (
     <section className="cp-slide">
       <div className="frame">
-        <p className="cp-eyebrow">Cómo funciona</p>
+        <p className="cp-eyebrow" ref={labelRef}>
+          Cómo funciona
+        </p>
 
         <h2 className="cp-title">
           <em>Cuatro pasos,</em>
@@ -54,14 +112,21 @@ export function ComoFunciona() {
           Si el registro falla, tu publicación sigue adelante igual.
         </p>
 
-        <ol
-          className="cp-steps"
-          ref={listRef}
-          data-reveal={visible ? "visible" : "pending"}
-        >
+        <ol className="cp-steps" ref={listRef} role="list">
           {steps.map((step, i) => (
-            <li key={step.title}>
-              <div className={`cp-num${i === 0 ? " active" : ""}`}>{i + 1}</div>
+            <li key={step.title} style={{ "--cp-step-index": i }}>
+              <div className="cp-num" aria-hidden="true">
+                <span>{i + 1}</span>
+                <svg viewBox="0 0 24 24" fill="none">
+                  <path
+                    d="m5 12 4 4L19 6"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                </svg>
+              </div>
               <h3 className="cp-step-title">{step.title}</h3>
               <p className="cp-sub cp-step-text">{step.text}</p>
             </li>

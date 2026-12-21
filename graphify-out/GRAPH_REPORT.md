@@ -1,17 +1,17 @@
 # Graph Report - REBIS  (2026-12-20)
 
 ## Corpus Check
-- 60 files · ~39,672 words
+- 60 files · ~39,827 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 17 file(s) not represented in the graph (top: (none) 11, .woff2 3, .glb 1)
 
 ## Summary
-- 610 nodes · 1003 edges · 42 communities (33 shown, 9 thin omitted)
-- Extraction: 91% EXTRACTED · 9% INFERRED · 0% AMBIGUOUS · INFERRED: 87 edges (avg confidence: 0.95)
+- 613 nodes · 1007 edges · 39 communities (32 shown, 7 thin omitted)
+- Extraction: 91% EXTRACTED · 9% INFERRED · 0% AMBIGUOUS · INFERRED: 88 edges (avg confidence: 0.95)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `b0c0c073`
+- Built from commit: `b3c6a83b`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -19,11 +19,10 @@
 - WebIntegrityRegistryTest
 - app.jsx
 - WebIntegrityRegistryStorageLayoutTest
-- SeedGas
+- ADR 0001: `projectId` derivado con el admin original
 - package.json
 - Despliegue en Base Sepolia
 - ADR 0004: Confirmación de releases opcional y desactivada por defecto
-- WebIntegrityRegistryInvariantTest
 - ProjectView
 - spec/README.md
 - 3. Campos
@@ -40,7 +39,7 @@
 - Especificación del manifiesto v2 y de `integrity.config.json`
 - Toolchain y workspace de REBIS
 - WebIntegrityRegistryFuzzTest
-- registerProject
+- Especificación del contrato: estados y transiciones
 - Project
 - PRODUCT.md
 - ADR 0002: Sin Worker; el sitio emite CORS y el escáner consulta directo
@@ -60,60 +59,56 @@
 3. `WebIntegrityRegistry` - 45 edges
 4. `anchorRelease()` - 33 edges
 5. `revokeRelease()` - 29 edges
-6. `registerProject()` - 27 edges
-7. `_registerDefault()` - 27 edges
+6. `_registerDefault()` - 27 edges
+7. `registerProject()` - 27 edges
 8. `confirmRelease()` - 25 edges
 9. `getRelease()` - 23 edges
 10. `RegistryHandler` - 17 edges
 
 ## Surprising Connections (you probably didn't know these)
-- `Alternativas descartadas` --references--> `revokeRelease()`  [INFERRED]
-  docs/adr/adr-0004-require-confirmation.md → contracts/src/WebIntegrityRegistry.sol
-- `11. Fuera de alcance y decisiones descartadas` --references--> `revokeRelease()`  [INFERRED]
-  Plan de Implementación REBIS.md → contracts/src/WebIntegrityRegistry.sol
-- `10.1 Límite de `revokeRange`` --references--> `revokeRelease()`  [INFERRED]
-  spec/contract-states.md → contracts/src/WebIntegrityRegistry.sol
-- `7. Casos borde y decisiones` --references--> `acceptAdmin()`  [INFERRED]
-  spec/contract-states.md → contracts/src/WebIntegrityRegistry.sol
 - `12. Lecciones operativas` --references--> `getLatest()`  [INFERRED]
   docs/despliegue-base-sepolia18-12-2026.md → contracts/src/WebIntegrityRegistry.sol
+- `11. Comandos de consulta` --references--> `getProject()`  [INFERRED]
+  docs/despliegue-base-sepolia18-12-2026.md → contracts/src/WebIntegrityRegistry.sol
+- `10. Decisiones abiertas` --references--> `getProject()`  [INFERRED]
+  spec/read-api.md → contracts/src/WebIntegrityRegistry.sol
+- `7. Casos borde y decisiones` --references--> `acceptAdmin()`  [INFERRED]
+  spec/contract-states.md → contracts/src/WebIntegrityRegistry.sol
+- `2. Arquitectura del monorepo` --references--> `anchorRelease()`  [INFERRED]
+  Plan de Implementación REBIS.md → contracts/src/WebIntegrityRegistry.sol
 
 ## Import Cycles
 - None detected.
 
-## Communities (42 total, 9 thin omitted)
+## Communities (39 total, 7 thin omitted)
 
 ### Community 0 - "WebIntegrityRegistryTest"
 Cohesion: 0.07
-Nodes (72): NoRelease, getLatest(), getLatestConfirmed(), getProject(), getRelease(), WebIntegrityRegistryTest, ProjectRegistered, ReleaseAnchored (+64 more)
+Nodes (71): NoRelease, getLatest(), getLatestConfirmed(), getProject(), getRelease(), WebIntegrityRegistryTest, ProjectRegistered, ReleaseAnchored (+63 more)
 
 ### Community 1 - "app.jsx"
 Cohesion: 0.07
-Nodes (37): dependencies, react@^19.2.0, react-dom@^19.2.0, three@^0.187.0, devDependencies, vite@^7.3.0, name, private (+29 more)
+Nodes (39): dependencies, react@^19.2.0, react-dom@^19.2.0, three@^0.187.0, devDependencies, vite@^7.3.0, name, private (+31 more)
 
 ### Community 2 - "WebIntegrityRegistryStorageLayoutTest"
-Cohesion: 0.14
-Nodes (13): WebIntegrityRegistryStorageLayoutTest, _releaseArraySlot(), setUp(), admin, deployer, DOMAIN, HASH_0, HASH_1 (+5 more)
+Cohesion: 0.07
+Nodes (30): WebIntegrityRegistryInvariantTest, invariant_LatestConfirmedNeverExceedsLatest(), invariant_LatestConfirmedPointsToConfirmedRelease(), invariant_LatestPointsToNonRevokedRelease(), invariant_PointersStayInRange(), invariant_ReleaseCountEqualsSuccessfulAnchors(), setUp(), admin (+22 more)
 
-### Community 3 - "SeedGas"
-Cohesion: 0.20
-Nodes (6): Deploy, SeedGas, run(), PROGRESS_EVERY, RELEASE_COUNT, VERSION
+### Community 3 - "ADR 0001: `projectId` derivado con el admin original"
+Cohesion: 0.33
+Nodes (5): ADR 0001: `projectId` derivado con el admin original, Alternativas descartadas, Consecuencias, Contexto, Decisión
 
 ### Community 4 - "package.json"
 Cohesion: 0.09
 Nodes (25): description, devDependencies, esbuild@^0.27.0, prettier@^3.0.0, vitest@^3.0.0, engines, node, pnpm (+17 more)
 
 ### Community 5 - "Despliegue en Base Sepolia"
-Cohesion: 0.08
-Nodes (24): 10. Próximos pasos, 11. Comandos de consulta, 12. Lecciones operativas, 13. Cronología, 14. Referencias, 1. Decisiones de red, 2.1 Configuración de Foundry, 2.2 Variables de entorno (+16 more)
+Cohesion: 0.11
+Nodes (19): 10. Próximos pasos, 11. Comandos de consulta, 12. Lecciones operativas, 13. Cronología, 14. Referencias, 1. Decisiones de red, 2.1 Configuración de Foundry, 2.2 Variables de entorno (+11 more)
 
 ### Community 6 - "ADR 0004: Confirmación de releases opcional y desactivada por defecto"
 Cohesion: 0.33
 Nodes (5): ADR 0004: Confirmación de releases opcional y desactivada por defecto, Alternativas descartadas, Consecuencias, Contexto, Decisión
-
-### Community 7 - "WebIntegrityRegistryInvariantTest"
-Cohesion: 0.14
-Nodes (14): WebIntegrityRegistryInvariantTest, invariant_LatestConfirmedNeverExceedsLatest(), invariant_LatestConfirmedPointsToConfirmedRelease(), invariant_LatestPointsToNonRevokedRelease(), invariant_PointersStayInRange(), invariant_ReleaseCountEqualsSuccessfulAnchors(), setUp(), admin (+6 more)
 
 ### Community 8 - "ProjectView"
 Cohesion: 0.25
@@ -121,15 +116,15 @@ Nodes (8): ProjectView, admin, deployer, latest, latestConfirmed, pendingAdmin, 
 
 ### Community 9 - "spec/README.md"
 Cohesion: 0.05
-Nodes (29): Portada web de REBIS, Cómo funciona, Desarrollo, Despliegue en Base Sepolia, Documentación, El contrato, El problema, Estado actual (+21 more)
+Nodes (36): Portada web de REBIS, 1. Semana 0 (unas 10 horas), 2. Logística que bloquea el avance, 4. Corte vertical mínimo (de punta a punta), 5. Cambios propuestos al plan, 6. Estructura de carpetas actualizada, 7. Gestión del alcance, Prerrequisitos y riesgos (sección nueva para el plan) (+28 more)
 
 ### Community 10 - "3. Campos"
 Cohesion: 0.12
 Nodes (16): 1. Nombre, ubicación y precedencia, 2. Ejemplo completo, 3.1 Identidad, 3.2 RPC, 3.3 DNS, 3.4 Verificación, 3.5 Límites, 3.6 CSP (+8 more)
 
 ### Community 11 - "WebIntegrityRegistry"
-Cohesion: 0.10
-Nodes (50): WebIntegrityRegistry, AlreadyConfirmed, AlreadyRevoked, IndexOutOfRange, InvalidDomain, InvalidVersion, NoPendingAdmin, NotAuthorized (+42 more)
+Cohesion: 0.08
+Nodes (59): WebIntegrityRegistry, AlreadyConfirmed, AlreadyRevoked, IndexOutOfRange, InvalidDomain, InvalidVersion, NoPendingAdmin, NotAuthorized (+51 more)
 
 ### Community 12 - "Artefactos de build y rutas canónicas"
 Cohesion: 0.15
@@ -148,7 +143,7 @@ Cohesion: 0.14
 Nodes (14): 10. Fixtures y vectores, 11. Decisiones abiertas, 1. Entrada, 2.1 Qué queda fuera, 2. Entradas de la proyección, 3. Normalización de URL, 4. Normalización de atributos, 5.1 Scripts en SVG y MathML (+6 more)
 
 ### Community 16 - "RegistryHandler"
-Cohesion: 0.12
+Cohesion: 0.11
 Nodes (16): RegistryHandler, anchorAsAdmin(), anchorAsDeployer(), confirm(), revoke(), revokeRange(), rotateDeployer(), toggleConfirmation() (+8 more)
 
 ### Community 17 - "sw-verifier/package.json"
@@ -176,12 +171,12 @@ Cohesion: 0.18
 Nodes (11): 1. Versiones, 2.1 Paquetes, 2.2 `pnpm-workspace.yaml`, 2. Estructura del monorepo, 3. JavaScript, 4. Foundry, 5. CI base, 6. Comandos (+3 more)
 
 ### Community 25 - "WebIntegrityRegistryFuzzTest"
-Cohesion: 0.15
-Nodes (14): WebIntegrityRegistryFuzzTest, _assertSameState(), _preRevoke(), _seedReleases(), setUp(), _stringOfLength(), testFuzzAnchorAdvancesLatest(), admin (+6 more)
+Cohesion: 0.07
+Nodes (21): Deploy, SeedGas, run(), PROGRESS_EVERY, RELEASE_COUNT, VERSION, WebIntegrityRegistryFuzzTest, _assertSameState() (+13 more)
 
-### Community 26 - "registerProject"
-Cohesion: 0.06
-Nodes (32): ProjectExists, ProjectRegistered, registerProject(), testRegisterProjectRejectsEmptyDomain(), testRegisterProjectRejectsTrailingDot(), testRegisterProjectRejectsUppercaseDomain(), ADR 0001: `projectId` derivado con el admin original, Alternativas descartadas (+24 more)
+### Community 26 - "Especificación del contrato: estados y transiciones"
+Cohesion: 0.14
+Nodes (13): 10.1 Límite de `revokeRange`, 10.2 Otras decisiones cerradas, 10. Decisiones cerradas, 1. Convenciones, 2. Estados de un release, 3. Quién ancla y con qué estado inicial, 4. Punteros `latest` y `latestConfirmed`, 5. Funciones (+5 more)
 
 ### Community 27 - "Project"
 Cohesion: 0.25
@@ -216,22 +211,22 @@ Cohesion: 0.18
 Nodes (11): 10. Decisiones abiertas, 1. Problema, 2. Storage, 5. Lectura consistente entre dos RPC, 6. Eventos, 7.1 Archivo de estado, 7.2 Algoritmo por ejecución, 7.3 Concurrencia y ejecuciones perdidas (+3 more)
 
 ## Knowledge Gaps
-- **9 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **7 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `WebIntegrityRegistry` connect `WebIntegrityRegistry` to `WebIntegrityRegistryTest`, `ProjectView`, `WebIntegrityRegistry.sol`, `Release`, `registerProject`, `Project`?**
-  _High betweenness centrality (0.105) - this node is a cross-community bridge._
+- **Why does `WebIntegrityRegistry` connect `WebIntegrityRegistry` to `WebIntegrityRegistryTest`, `ProjectView`, `Release`, `WebIntegrityRegistryFuzzTest`, `Project`?**
+  _High betweenness centrality (0.104) - this node is a cross-community bridge._
 - **Are the 9 inferred relationships involving `getProject()` (e.g. with `Consecuencias` and `Decisión`) actually correct?**
   _`getProject()` has 9 INFERRED edges - model-reasoned connections that need verification._
 - **Should `WebIntegrityRegistryTest` be split into smaller, more focused modules?**
-  _Cohesion score 0.0715372907153729 - nodes in this community are weakly interconnected._
-- **Why does `getProject()` connect `WebIntegrityRegistryTest` to `SeedGas`, `Despliegue en Base Sepolia`, `WebIntegrityRegistryInvariantTest`, `API de lectura del contrato y resolución del proyecto`, `WebIntegrityRegistry`, `RegistryHandler`, `WebIntegrityRegistryFuzzTest`, `registerProject`?**
-  _High betweenness centrality (0.092) - this node is a cross-community bridge._
+  _Cohesion score 0.07276995305164319 - nodes in this community are weakly interconnected._
+- **Why does `getProject()` connect `WebIntegrityRegistryTest` to `WebIntegrityRegistryStorageLayoutTest`, `Despliegue en Base Sepolia`, `spec/README.md`, `API de lectura del contrato y resolución del proyecto`, `WebIntegrityRegistry`, `RegistryHandler`, `WebIntegrityRegistryFuzzTest`?**
+  _High betweenness centrality (0.091) - this node is a cross-community bridge._
 - **Are the 12 inferred relationships involving `anchorRelease()` (e.g. with `8. Costo acumulado` and `9.2 Resultados`) actually correct?**
   _`anchorRelease()` has 12 INFERRED edges - model-reasoned connections that need verification._
 - **Should `app.jsx` be split into smaller, more focused modules?**
-  _Cohesion score 0.07142857142857142 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.06662770309760374 - nodes in this community are weakly interconnected._
 - **Why does `API de lectura del contrato y resolución del proyecto` connect `API de lectura del contrato y resolución del proyecto` to `WebIntegrityRegistryTest`, `spec/README.md`, `WebIntegrityRegistry`?**
-  _High betweenness centrality (0.081) - this node is a cross-community bridge._
+  _High betweenness centrality (0.080) - this node is a cross-community bridge._

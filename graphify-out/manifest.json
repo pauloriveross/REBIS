@@ -324,9 +324,9 @@
     "semantic_hash": ""
   },
   "apps/web/src/app.jsx": {
-    "mtime": 1797795293.3734376,
-    "seen": 1797796095.7749279,
-    "ast_hash": "d8598cf8631898be77222e1ad8331367",
+    "mtime": 1797797109.1074405,
+    "seen": 1797812908.871029,
+    "ast_hash": "528dbebb169e640d3c669b327d43d7c3",
     "semantic_hash": ""
   },
   "apps/web/src/components/brand.jsx": {
@@ -390,9 +390,9 @@
     "semantic_hash": ""
   },
   "apps/web/src/components/como-funciona.jsx": {
-    "mtime": 1797796067.0056202,
-    "seen": 1797796095.77493,
-    "ast_hash": "106fbdef1b36fbe008a378188ad587af",
+    "mtime": 1797813802.0635514,
+    "seen": 1797813822.2922308,
+    "ast_hash": "d54bbb6b02b19c20bc4359e48b6fe243",
     "semantic_hash": ""
   },
   "pnpm-lock.yaml": {
