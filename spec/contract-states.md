@@ -70,7 +70,7 @@ Todas las funciones, salvo `registerProject` y las vistas, revierten `ProjectNot
 
 | Función | Llamante | Precondiciones | Efectos | Evento |
 | --- | --- | --- | --- | --- |
-| `registerProject(domain, deployer, requireConfirmation)` | cualquiera | dominio no vacío, ≤ 253 bytes, sin bytes `A-Z` ni punto final; el id no existe | Crea el proyecto con `admin = msg.sender` | `ProjectRegistered` |
+| `registerProject(domain, deployer, requireConfirmation)` | cualquiera | dominio no vacío, ≤ 253 bytes, sin bytes `A-Z` ni punto final; el id no existe. No exige TLD: acepta una sola etiqueta (p. ej. `localhost`), coherente con `manifest-v2.md` §2 | Crea el proyecto con `admin = msg.sender` | `ProjectRegistered` |
 | `setDeployer(id, newDeployer)` | admin | ninguna (`address(0)` desactiva al deployer) | Reemplaza el deployer | `DeployerChanged` |
 | `setRequireConfirmation(id, bool)` | admin | ninguna | Cambia el modo; **no** altera releases ya anclados | `ConfirmationModeChanged` |
 | `proposeAdmin(id, newAdmin)` | admin | ninguna (`address(0)` cancela la propuesta) | Fija `pendingAdmin`; una propuesta nueva reemplaza a la anterior | `AdminProposed` |

@@ -37,6 +37,8 @@ Resultados esperados (se convierten en vectores):
 | `MÜNCHEN.de` | `xn--mnchen-3ya.de` |
 | `xn--mnchen-3ya.de` | `xn--mnchen-3ya.de` |
 
+No se exige TLD: se acepta un dominio de una sola etiqueta (p. ej. `localhost` para desarrollo o tests). El patrón ASCII de `core`, el de `spec/schemas/manifest.schema.json` y `_validateDomain` en `contracts/src/WebIntegrityRegistry.sol` son coherentes en esto (`*` final en lugar de `+`). Si se decidiera exigir TLD obligatorio, debe cambiarse a la vez esta sección, el JSON Schema y el contrato.
+
 El dominio es el **host canónico** verificado. `www.tudominio.cl` y `tudominio.cl` son dos proyectos distintos. Se registra el canónico, y la redirección del otro no se sigue (ver §8).
 
 ## 3. Archivos que entran en `assets`
