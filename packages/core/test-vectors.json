@@ -1,0 +1,96 @@
+{
+  "domain": [
+    { "input": "TuDominio.cl", "expected": "tudominio.cl" },
+    { "input": "tudominio.cl.", "expected": "tudominio.cl" },
+    { "input": "MÜNCHEN.de", "expected": "xn--mnchen-3ya.de" },
+    { "input": "xn--mnchen-3ya.de", "expected": "xn--mnchen-3ya.de" },
+    { "input": "  TuDominio.CL.  ", "expected": "tudominio.cl" },
+    { "input": "localhost", "expected": "localhost" },
+    { "input": "tudominio.cl:443", "error": "INVALID_DOMAIN" },
+    { "input": "https://tudominio.cl", "error": "INVALID_DOMAIN" },
+    { "input": "tudominio.cl/ruta", "error": "INVALID_DOMAIN" },
+    { "input": "*.tudominio.cl", "error": "INVALID_DOMAIN" },
+    { "input": "a..b", "error": "INVALID_DOMAIN" },
+    { "input": "-a.cl", "error": "INVALID_DOMAIN" },
+    { "input": "a-.cl", "error": "INVALID_DOMAIN" },
+    { "input": "tudominio.cl..", "error": "INVALID_DOMAIN" },
+    { "input": "", "error": "INVALID_DOMAIN" }
+  ],
+  "projectId": [
+    {
+      "domain": "tudominio.cl",
+      "admin": "0x1111111111111111111111111111111111111111",
+      "expected": "0xaebf775d467162f31da437e9f51aed17f4f924394d23331918dd6637917afd38"
+    },
+    {
+      "domain": "TuDominio.cl",
+      "admin": "0x1111111111111111111111111111111111111111",
+      "expected": "0xaebf775d467162f31da437e9f51aed17f4f924394d23331918dd6637917afd38"
+    },
+    {
+      "domain": "tudominio.cl.",
+      "admin": "0x1111111111111111111111111111111111111111",
+      "expected": "0xaebf775d467162f31da437e9f51aed17f4f924394d23331918dd6637917afd38"
+    },
+    {
+      "domain": "xn--mnchen-3ya.de",
+      "admin": "0x1111111111111111111111111111111111111111",
+      "expected": "0x9500a8182f1fd32722fe087ce7892e792b6abb0cffa32a1039aa33538f421599"
+    },
+    {
+      "domain": "MÜNCHEN.de",
+      "admin": "0x1111111111111111111111111111111111111111",
+      "expected": "0x9500a8182f1fd32722fe087ce7892e792b6abb0cffa32a1039aa33538f421599"
+    },
+    {
+      "domain": "tudominio.cl",
+      "admin": "0x2222222222222222222222222222222222222222",
+      "expected": "0xda73bd5d70514eceb88f97c0865e27c0d28972e9aabfd8597d5da7fe87710abb"
+    },
+    {
+      "domain": "abcdefghijklmnopqrstuvwxyz123.cl",
+      "admin": "0x1111111111111111111111111111111111111111",
+      "expected": "0x61a944f197aa39cc2a3475b20d44b0979b12f227504bb4d74ecd27084849dcb8"
+    },
+    {
+      "domain": "abcdefghijklmnopqrstuvwxyz1234.cl",
+      "admin": "0x1111111111111111111111111111111111111111",
+      "expected": "0x4cb5d5e44d8b884db82565a50a3c85fc8d42e0068f0b793ec84b1dfe40ec4aac"
+    },
+    {
+      "domain": "subdominio-largo-uno.subdominio-largo-dos.subdominio-largo-tres.cl",
+      "admin": "0x1111111111111111111111111111111111111111",
+      "expected": "0xc5b581b0ef875d77038d9c587a88a700b0c10776ecf80172eb9823f9f521465f"
+    },
+    {
+      "domain": "randoribjj.cl",
+      "admin": "0x97dD653fFBdEA4e48A14d16B78eB26555f620BB2",
+      "expected": "0x275506b0d04af450c4c0d22b71b606acbfbe17da0d14c5e63a6269e1567e235e"
+    },
+    {
+      "domain": "randoribjj.cl",
+      "admin": "0x97dd653ffbdea4e48a14d16b78eb26555f620bb2",
+      "expected": "0x275506b0d04af450c4c0d22b71b606acbfbe17da0d14c5e63a6269e1567e235e"
+    },
+    {
+      "domain": "randoribjj.cl",
+      "admin": "0x97dd653fFBdEA4e48A14d16B78eB26555f620BB2",
+      "error": "INVALID_ADDRESS"
+    },
+    {
+      "domain": "randoribjj.cl",
+      "admin": "0x97dD653fFBdEA4e48A14d16B78eB26555f620BB",
+      "error": "INVALID_ADDRESS"
+    },
+    {
+      "domain": "randoribjj.cl",
+      "admin": "0x97dD653fFBdEA4e48A14d16B78eB26555f620BB2FF",
+      "error": "INVALID_ADDRESS"
+    },
+    {
+      "domain": "randoribjj.cl",
+      "admin": "97dD653fFBdEA4e48A14d16B78eB26555f620BB2",
+      "error": "INVALID_ADDRESS"
+    }
+  ]
+}

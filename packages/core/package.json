@@ -5,11 +5,14 @@
   "type": "module",
   "main": "./dist/index.js",
   "exports": {
-    ".": "./dist/index.js"
+    ".": "./dist/index.js",
+    "./test-vectors.json": "./test-vectors.json",
+    "./abi/*": "./abi/*"
   },
   "scripts": {
     "build": "esbuild src/index.js --bundle --packages=external --platform=neutral --format=esm --outfile=dist/index.js",
-    "test": "vitest run --passWithNoTests"
+    "test": "vitest run --passWithNoTests",
+    "vectors": "node ./scripts/verify-vectors.mjs"
   },
   "dependencies": {
     "@noble/hashes": "^2.5.1",

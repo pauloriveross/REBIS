@@ -1,5 +1,5 @@
 import { keccak_256 } from '@noble/hashes/sha3.js';
-import tr46 from 'tr46';
+import * as tr46 from 'tr46';
 
 // Resuelve `toASCII` sin importar si el bundler o entorno ESM/CJS expone
 // el módulo directamente (`tr46.toASCII`) o envuelto en `.default` (`tr46.default.toASCII`).
@@ -29,9 +29,9 @@ const IDNA_OPTIONS = {
 // letras minúsculas `a-z`, dígitos `0-9` y guiones internos por etiqueta (máximo 63 caracteres:
 // 1 inicial + hasta 61 medios + 1 final), separados por puntos.
 const DOMAIN_ASCII_RE =
-  /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)+$/;
+  /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)*$/;
 
-  // Tabla de búsqueda (Lookup Table) precalculada con los 256 valores hexadecimales ('00'..'ff').
+// Tabla de búsqueda (Lookup Table) precalculada con los 256 valores hexadecimales ('00'..'ff').
 // Convierte bytes a hex en O(1) sin crear strings temporales ni usar `Buffer` de Node.
 const HEX_BYTES = Array.from({ length: 256 }, (_, i) => i.toString(16).padStart(2, '0'));
 
@@ -148,12 +148,7 @@ export function normalizeDomain(input) {
   // - 0 bytes: vacío (o era solo ".").
   // - > 253 bytes: excede el límite máximo de un nombre de dominio DNS en formato texto.
   // - `..` o punto final residual (`example.com..`): etiquetas vacías que podrían colapsar o engañar parsers.
-  if (
-    domain.length === 0 ||
-    domain.length > 253 ||
-    domain.includes('..') ||
-    domain.endsWith('.')
-  ) {
+  if (domain.length === 0 || domain.length > 253 || domain.includes('..') || domain.endsWith('.')) {
     throw new RebisError('INVALID_DOMAIN', 'domain is empty, too long or has empty labels');
   }
 
