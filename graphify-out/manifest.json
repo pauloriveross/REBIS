@@ -54,9 +54,9 @@
     "semantic_hash": ""
   },
   "packages/core/package.json": {
-    "mtime": 1797794582.148877,
-    "seen": 1797796095.774944,
-    "ast_hash": "df4a3c5346b508a46d694806fbaed600",
+    "mtime": 1797865782.9452527,
+    "seen": 1797866529.292994,
+    "ast_hash": "18f66d4da89a10cd593653802c0cdbc7",
     "semantic_hash": ""
   },
   "packages/sw-verifier/package.json": {
@@ -300,9 +300,9 @@
     "semantic_hash": ""
   },
   "packages/core/src/index.js": {
-    "mtime": 1797794582.1489706,
-    "seen": 1797796095.774945,
-    "ast_hash": "947ce1b2741dd3cc78d5fac6f729acfe",
+    "mtime": 1797865782.9454293,
+    "seen": 1797866529.292995,
+    "ast_hash": "936d9db0c4bac2eb61d5e5901b7e17d2",
     "semantic_hash": ""
   },
   "packages/sw-verifier/src/index.js": {
@@ -324,9 +324,9 @@
     "semantic_hash": ""
   },
   "apps/web/src/app.jsx": {
-    "mtime": 1797814845.6116905,
-    "seen": 1797814982.8218691,
-    "ast_hash": "4131fefd400a8b21e5621e4b481dcbf9",
+    "mtime": 1797866288.2473083,
+    "seen": 1797866529.292972,
+    "ast_hash": "0430d0c04a995a2a1705003a412ab9bf",
     "semantic_hash": ""
   },
   "apps/web/src/components/brand.jsx": {
@@ -401,10 +401,16 @@
     "ast_hash": "52e9f998eb46c77cde908b1597def695",
     "semantic_hash": ""
   },
+  "apps/web/src/components/estado-proyecto.jsx": {
+    "mtime": 1797867547.318979,
+    "seen": 1797867565.221789,
+    "ast_hash": "6e569ba77f7745429270829ddaefd889",
+    "semantic_hash": ""
+  },
   "pnpm-lock.yaml": {
-    "mtime": 1797794582.1492798,
-    "seen": 1797796095.7749681,
-    "ast_hash": "795b60b765c36cc659453a9ef2b095ba",
+    "mtime": 1797865782.9457295,
+    "seen": 1797866529.2930229,
+    "ast_hash": "05a208d68b7931cfec4471b0fd358e67",
     "semantic_hash": ""
   }
 }
