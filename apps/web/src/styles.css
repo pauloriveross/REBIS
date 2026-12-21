@@ -864,3 +864,129 @@ a {
     }
   }
 }
+
+.vd-slide {
+  --vd-accent: #e35d66;
+
+  padding-block: clamp(3rem, 7vw, 7rem);
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.vd-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(2rem, 6vw, 6rem);
+}
+
+.vd-statement {
+  margin: 0;
+  font: 400 clamp(2rem, 3.7vw, 3.75rem) / 1.18 var(--serif);
+  letter-spacing: -0.02em;
+  text-wrap: pretty;
+}
+
+.vd-statement em {
+  color: var(--vd-accent);
+}
+
+.vd-label {
+  margin: 0 0 1.25rem;
+  color: var(--paper-dim);
+  font-size: 0.68rem;
+  font-weight: var(--weight-label);
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+
+.vd-states {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.vd-state {
+  display: grid;
+  grid-template-columns: 0.75rem minmax(0, 11rem) minmax(0, 1fr);
+  align-items: center;
+  gap: 0 1rem;
+  padding-block: 1.05rem;
+  border-bottom: 1px solid var(--paper-line);
+}
+
+.vd-state:last-child {
+  border-bottom: 0;
+}
+
+.vd-dot {
+  box-sizing: border-box;
+  width: 0.75rem;
+  aspect-ratio: 1;
+  border: 1.5px solid currentColor;
+  border-radius: 50%;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .vd-states[data-reveal='pending'] .vd-dot {
+    opacity: 0.4;
+  }
+
+  .vd-states[data-reveal='visible'] .vd-dot {
+    transition: opacity 200ms var(--ease-out) var(--vd-dot-delay);
+  }
+}
+
+.vd-state--ok .vd-dot {
+  background: currentColor;
+}
+
+.vd-state--transit .vd-dot {
+  border-style: dashed;
+}
+
+.vd-state--unknown .vd-dot {
+  border-style: dotted;
+}
+
+.vd-state--bad {
+  color: var(--vd-accent);
+}
+
+.vd-state--bad .vd-dot {
+  background: currentColor;
+}
+
+.vd-state-title {
+  font: 400 clamp(1rem, 1.5vw, 1.3rem) var(--serif);
+}
+
+.vd-state-text {
+  margin: 0;
+  color: var(--paper-dim);
+  font-size: var(--size-meta);
+  line-height: 1.45;
+}
+
+.vd-note {
+  margin: 1.5rem 0 0;
+  color: var(--paper-dim);
+  font-size: 0.72rem;
+}
+
+@media (max-width: 48rem) {
+  .vd-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 31rem) {
+  .vd-state {
+    grid-template-columns: 0.75rem minmax(0, 1fr);
+  }
+
+  .vd-state-text {
+    grid-column: 2;
+    margin-top: 0.3rem;
+  }
+}
