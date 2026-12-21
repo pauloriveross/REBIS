@@ -1167,3 +1167,37 @@ a {
     gap: 0.35rem;
   }
 }
+.cr-slide {
+  padding-block: clamp(3rem, 8vw, 8rem);
+  background: var(--red);
+  color: var(--paper);
+}
+
+.cr-title {
+  margin: 0;
+  font: italic 400 clamp(2.5rem, 5.6vw, 5.5rem) / 1.1 var(--serif);
+}
+
+.cr-text {
+  max-width: 40ch;
+  margin-top: clamp(0.75rem, 1.5vw, 1.25rem);
+  font-size: clamp(0.9rem, 1.2vw, 1.05rem);
+  line-height: 1.5;
+}
+
+.cr-button {
+  margin-top: clamp(1.25rem, 2.5vw, 2rem);
+  background: var(--paper);
+  color: var(--red);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.cr-button:hover {
+  background: var(--paper-dim, #f6e8e8);
+}
+
+.cr-link {
+  margin-top: 1.25rem;
+  font-size: var(--size-meta);
+}
