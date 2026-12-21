@@ -27,7 +27,7 @@ export async function mountMedallion(canvas, surface, signal) {
   const context = canvas.getContext('webgl2', { alpha: true, antialias: true });
   if (!context) throw new Error('WebGL 2 no está disponible.');
 
-  const response = await fetch('/art/medallon-rebis.glb', { signal });
+  const response = await fetch('/art/medallon-rebis-web.glb', { signal });
   if (!response.ok) throw new Error('No se pudo cargar el modelo del medallón.');
 
   const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
