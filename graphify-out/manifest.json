@@ -102,9 +102,9 @@
     "semantic_hash": ""
   },
   "README.md": {
-    "mtime": 1797734066.0122316,
-    "seen": 1797947210.1136396,
-    "ast_hash": "1d2f6586401b2508ac459a95aed8a133",
+    "mtime": 1798470783.6056757,
+    "seen": 1798470794.1226807,
+    "ast_hash": "1218c6f8bc90be84683bfced12e51c35",
     "semantic_hash": ""
   },
   "action/README.md": {
@@ -198,9 +198,9 @@
     "semantic_hash": ""
   },
   "spec/README.md": {
-    "mtime": 1797642203.68184,
-    "seen": 1797947210.1137085,
-    "ast_hash": "27794277b0203d24d4625bd874f08057",
+    "mtime": 1798470782.101299,
+    "seen": 1798470794.1227274,
+    "ast_hash": "3322f4dee3668a93ce2e8f80383d5e66",
     "semantic_hash": ""
   },
   "spec/artifacts.md": {

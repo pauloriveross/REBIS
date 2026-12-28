@@ -30,11 +30,35 @@ El registro DNS **TXT `_webintegrity.<dominio>`** publica el `projectId` (no la 
 | Pieza                   | Rol                                                                    |
 | ----------------------- | ---------------------------------------------------------------------- |
 | `contracts/`            | `WebIntegrityRegistry`: anclaje, confirmación y revocación de releases |
-| `packages/core/`        | JCS, SHA-384, normalización de dominio, `projectId` y proyección HTML  |
-| `packages/cli/`         | `build`, `anchor`, `verify` y `watch`                                  |
-| `packages/sw-verifier/` | Service Worker que verifica assets en runtime                          |
+| `packages/core/`        | JCS, SHA-384, dominio, `projectId` y manifiesto (`manifestHash`)       |
+| `packages/cli/`         | `build`, `anchor`, `verify` y `watch` (pendiente)                      |
+| `packages/sw-verifier/` | Service Worker que verifica assets en runtime (pendiente)              |
 | `apps/web/`             | Portada pública del proyecto                                           |
-| `action/`               | GitHub Action que envuelve el CLI                                      |
+| `action/`               | GitHub Action que envuelve el CLI (pendiente)                          |
+
+## `@rebis/core`
+
+Lógica pura compartida por CLI, Service Worker y web. No depende de `viem` ni de la red; su API pública se exporta desde `packages/core/src/index.js`:
+
+| Export                                                               | Responsabilidad                                                                                      |
+| -------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| `RebisError`                                                         | Error con `code` estable (`INVALID_DOMAIN`, `INVALID_JSON`, `INVALID_SRI`, `INVALID_MANIFEST`, etc.) |
+| `normalizeDomain(input)`                                             | Normalización IDNA2008 / UTS #46 a Punycode ASCII en minúsculas                                      |
+| `canonicalizeJson(value)`                                            | JCS RFC 8785 con validación estricta del modelo JSON                                                 |
+| `sha384Sri(data)`, `isValidSri(value)`                               | Cálculo y validación de SRI SHA-384                                                                  |
+| `canonicalizeManifest(manifest)`, `manifestHash(manifest)`           | Validación, normalización y hash canónico del manifiesto v2                                          |
+| `encodeProjectIdPreimage(domain, admin)`, `projectId(domain, admin)` | Preimagen ABI y `projectId` equivalente a `keccak256(abi.encode(domain, adminOriginal))`             |
+
+```js
+import {
+  canonicalizeJson,
+  canonicalizeManifest,
+  manifestHash,
+  normalizeDomain,
+  projectId,
+  sha384Sri,
+} from '@rebis/core';
+```
 
 ## El contrato
 
@@ -59,18 +83,19 @@ El estado global es el peor de los chequeos (`FAIL` > `ERROR` > `PENDING` > `WAR
 
 ## Estado actual
 
-Contrato implementado con **54 tests** (0 fallos): unitarios, layout, fuzz e invariantes. Cobertura del contrato: **98.48% de líneas** y **100% de ramas**; layout 3 + 2 verificado. Los invariantes corren **256 runs × 64 llamadas (16,384)** sin reverts. Slither 0.11.6 analizó el contrato sin hallazgos (102 detectores, 0 resultados). El historial registra un despliegue del contrato en testnet.
-
-`apps/web` contiene la portada estática en React y JavaScript. Pendientes: `@rebis/core`, CLI, Service Worker y verificación desde la web.
+- **Contrato**: implementado con **54 tests** (0 fallos): unitarios, layout, fuzz e invariantes. Cobertura del contrato: **98.48% de líneas** y **100% de ramas**; layout 3 + 2 verificado. Los invariantes corren **256 runs × 64 llamadas (16,384)** sin reverts. Slither 0.11.6 analizó el contrato sin hallazgos (102 detectores, 0 resultados). El historial registra un despliegue del contrato en testnet.
+- **`@rebis/core`**: implementado y auditado (Parte 2), con **125 tests** y **88 checks de vectores**. Cubre dominio, `projectId`, JCS, SRI, manifiesto v2 y `manifestHash`. Los vectores positivos de `projectId` y `manifestHash` se contrastan contra `cast` de Foundry; los negativos exigen el `code` de error esperado.
+- **`apps/web`**: portada estática en React y JavaScript.
+- **Pendientes**: proyección HTML en core (Parte 3), CLI, Service Worker, verificación desde la web y GitHub Action.
 
 ### Despliegue en Base Sepolia
 
-| Dato | Valor |
-| --- | --- |
-| Red | Base Sepolia (`chainId 84532`) |
-| Contrato | `0xcEBc836226d5DDa5706F07eE47024402bEa60Fd7` |
-| Verificación | Sourcify `exact_match` (`sourcify.dev/#/lookup/0xcEBc836226d5DDa5706F07eE47024402bEa60Fd7`) |
-| Proyecto demo | `randoribjj.cl` registrado, release `v1` anclado |
+| Dato           | Valor                                                                                                            |
+| -------------- | ---------------------------------------------------------------------------------------------------------------- |
+| Red            | Base Sepolia (`chainId 84532`)                                                                                   |
+| Contrato       | `0xcEBc836226d5DDa5706F07eE47024402bEa60Fd7`                                                                     |
+| Verificación   | Sourcify `exact_match` (`sourcify.dev/#/lookup/0xcEBc836226d5DDa5706F07eE47024402bEa60Fd7`)                      |
+| Proyecto demo  | `randoribjj.cl` registrado, release `v1` anclado                                                                 |
 | Spike S4 (gas) | `revokeRange` medido hasta N=100; límite operativo de 100 releases por llamada (`spec/contract-states.md` §10.1) |
 
 El detalle del deploy, el registro, el anclaje y las mediciones está en [`docs/despliegue-base-sepolia18-12-2026.md`](docs/despliegue-base-sepolia18-12-2026.md).
@@ -92,8 +117,11 @@ Requisitos: Node `24.14.0`, pnpm `11.5.3`, Foundry `1.10.1` y solc `0.8.28`.
 pnpm install
 pnpm lint
 pnpm test
+pnpm vectors
 pnpm build
 pnpm forge:test
 ```
+
+`pnpm vectors` requiere `cast` de Foundry en `PATH`. Para trabajar solo en core: `pnpm --filter @rebis/core test`, `pnpm --filter @rebis/core build` y `pnpm vectors`.
 
 El repo incluye [Graphify](https://github.com/Graphify-Labs/graphify) project-scoped para OpenCode, con el grafo en `graphify-out/` y las reglas en `AGENTS.md`.
