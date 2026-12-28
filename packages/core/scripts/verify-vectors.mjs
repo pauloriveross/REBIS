@@ -1,7 +1,16 @@
 import { execFileSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
-import { encodeProjectIdPreimage, normalizeDomain, projectId, RebisError } from '../src/index.js';
-
+import {
+  canonicalizeJson,
+  canonicalizeManifest,
+  encodeProjectIdPreimage,
+  manifestHash,
+  normalizeDomain,
+  projectId,
+  RebisError,
+  sha384Sri,
+} from '../src/index.js';
 // Carga síncrona de los vectores de prueba desde `test-vectors.json` usando ruta relativa al script.
 const vectors = JSON.parse(readFileSync(new URL('../test-vectors.json', import.meta.url), 'utf8'));
 
@@ -89,6 +98,57 @@ for (const vector of vectors.projectId) {
   assertEqual(corePreimageHex, encoded, `abi-encode ${label}`);
   assertEqual(hash, vector.expected, `cast ${label}`);
   assertEqual(projectId(vector.domain, vector.admin), vector.expected, `core ${label}`);
+}
+
+// 3. Canonicalización JCS (RFC 8785): los positivos deben reproducir exactamente
+//    los vectores esperados (orden UTF-16 de claves, números y escapes); los
+//    negativos (como un surrogate huérfano) deben fallar con el código indicado.
+//    El caso `-0` -> `0` se prueba aparte en core.test.js porque JSON no
+//    distingue `-0` de `0`.
+for (const vector of vectors.jcs) {
+  const label = `jcs ${JSON.stringify(vector.input)}`;
+
+  if (vector.error) {
+    expectCoreError(() => canonicalizeJson(vector.input), vector.error, label);
+  } else {
+    assertEqual(canonicalizeJson(vector.input), vector.expected, label);
+  }
+}
+
+// 4. Hash canónico del manifiesto v2:
+//    - Negativos: `manifestHash` debe rechazar con el código esperado.
+//    - Positivos: se compara el JCS calculado con `expectedCanonical` (fixture
+//      independiente), luego se hashea ese canonical con `cast keccak` como
+//      fuente externa y se compara con `manifestHash` y con el vector. Se pasa
+//      `0x` + hex UTF-8 porque `cast` recibe los argumentos como texto del
+//      sistema y así se evitan problemas de codificación en Windows.
+for (const vector of vectors.manifestHash) {
+  const label = `manifestHash ${vector.manifest.domain} / ${vector.manifest.builtAt}`;
+
+  if (vector.error) {
+    expectCoreError(() => manifestHash(vector.manifest), vector.error, label);
+    continue;
+  }
+
+  const canonical = canonicalizeJson(canonicalizeManifest(vector.manifest));
+  assertEqual(canonical, vector.expectedCanonical, `canonical ${label}`);
+
+  const canonicalHex = `0x${Buffer.from(canonical, 'utf8').toString('hex')}`;
+  const casted = cast(['keccak', canonicalHex]);
+
+  assertEqual(casted, vector.expected, `cast ${label}`);
+  assertEqual(manifestHash(vector.manifest), vector.expected, `core ${label}`);
+}
+
+// 5. SRI SHA-384: cada vector se contrasta contra OpenSSL (`node:crypto.createHash`,
+//    implementación independiente de `@noble/hashes`) y contra `sha384Sri`.
+//    Incluye `""` y `"abc"` (NIST), un script inline con comillas y otro UTF-8.
+for (const vector of vectors.sri) {
+  const label = `sri ${JSON.stringify(vector.input)}`;
+  const openssl = `sha384-${createHash('sha384').update(vector.input, 'utf8').digest('base64')}`;
+
+  assertEqual(openssl, vector.expected, `openssl ${label}`);
+  assertEqual(sha384Sri(vector.input), vector.expected, `core ${label}`);
 }
 
 console.log(`vectors ok (${checks} checks)`);

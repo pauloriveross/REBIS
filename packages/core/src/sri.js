@@ -7,6 +7,24 @@ import { RebisError } from './errors.js';
 // 48 bytes (384 bits), que en base64 ocupan exactamente 64 caracteres.
 const SRI_SHA384_RE = /^sha384-[A-Za-z0-9+/]{64}$/;
 
+// Getter nativo de `byteLength`: comprueba la marca interna real de
+// ArrayBuffer (no se puede falsificar con `Symbol.toStringTag`) y funciona
+// también con buffers creados en otro realm.
+const arrayBufferByteLengthGetter = Object.getOwnPropertyDescriptor(
+  ArrayBuffer.prototype,
+  'byteLength',
+).get;
+
+function isArrayBuffer(value) {
+  if (value === null || typeof value !== 'object') return false;
+  try {
+    arrayBufferByteLengthGetter.call(value);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 // Calcula el Subresource Integrity (SRI) SHA-384 de un contenido:
 // `sha384-` + base64 del digest. Acepta un string (UTF-8), cualquier
 // ArrayBufferView (Uint8Array, Buffer, DataView, otros TypedArray) o un
@@ -19,13 +37,17 @@ export function sha384Sri(data) {
   } else if (ArrayBuffer.isView(data)) {
     // Vistas de memoria: se reutiliza el buffer sin copiar, respetando
     // el offset y el largo reales de la vista (DataView, Buffer, etc.).
-    bytes = new Uint8Array(data.buffer, data.byteOffset, data.byteLength);
-  } else if (
-    data instanceof ArrayBuffer ||
-    // Un ArrayBuffer transferido entre hilos/realms puede fallar `instanceof`.
-    Object.prototype.toString.call(data) === '[object ArrayBuffer]'
-  ) {
-    bytes = new Uint8Array(data);
+    try {
+      bytes = new Uint8Array(data.buffer, data.byteOffset, data.byteLength);
+    } catch {
+      throw new RebisError('INVALID_SRI', 'data view is backed by a detached buffer');
+    }
+  } else if (isArrayBuffer(data)) {
+    try {
+      bytes = new Uint8Array(data);
+    } catch {
+      throw new RebisError('INVALID_SRI', 'ArrayBuffer is detached');
+    }
   } else {
     throw new RebisError('INVALID_SRI', 'data must be a string, ArrayBuffer or ArrayBufferView');
   }

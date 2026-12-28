@@ -51,10 +51,10 @@ Se hashean los **bytes ya decodificados**: el verificador descarga con `fetch`, 
 
 ## 4. Rutas
 
-- Empiezan con `/`; son el `pathname` tal como lo sirve el sitio; sin query ni fragmento.
+- Empiezan con `/`; son el `pathname` ya serializado por el parser WHATWG del sitio; sin query ni fragmento y sin caracteres que el parser recodificaría (por ejemplo `"`, `<`, `^`, `` ` ``, `{` o `}`).
 - Distinguen mayúsculas y minúsculas.
 - Los caracteres no ASCII van codificados en porcentaje, con hex en mayúsculas.
-- No pueden contener segmentos `.` ni `..`.
+- No pueden contener segmentos `.` ni `..`, tampoco en sus formas percent-encoded (`%2E`, `%2E%2E`, `.%2E`, `%2E.`).
 - Una ruta que resuelva a otro origen se rechaza.
 - El verificador no añade query de cache-busting. Usa `cache: "no-store"` y `Cache-Control: no-cache`. La opción `--bust` añade un parámetro aleatorio y avisa de que puede evadir la caché real de los usuarios.
 
@@ -67,6 +67,8 @@ Se hashean los **bytes ya decodificados**: el verificador descarga con `fetch`, 
 5. El manifiesto se sirve en `/sri-manifest.json`; la ruta es fija y no se descubre por TXT (`artifacts.md` §2).
 
 JCS ordena las claves por unidades de código UTF-16. Con rutas unicode eso difiere del orden por bytes UTF-8, y es un caso que los vectores deben cubrir.
+
+`registry` forma parte del string exacto que se canonicaliza y hashea: debe venir en minúsculas (`0x` + 40 hex) y no se normaliza en silencio. El CLI que genere manifiestos debe emitirlo con `.toLowerCase()`.
 
 ## 6. Proyección del HTML
 
@@ -153,7 +155,9 @@ Formato propuesto:
   "domain": [{ "input": "MÜNCHEN.de", "expected": "xn--mnchen-3ya.de" }],
   "projectId": [{ "domain": "tudominio.cl", "admin": "0x...", "expected": "0x..." }],
   "jcs": [{ "input": { "...": "..." }, "expected": "..." }],
-  "manifestHash": [{ "manifest": { "...": "..." }, "expected": "0x..." }],
+  "manifestHash": [
+    { "manifest": { "...": "..." }, "expectedCanonical": "{...}", "expected": "0x..." }
+  ],
   "htmlProjection": [{ "fixture": "cloudflare-rocket-off.html", "expected": ["..."] }]
 }
 ```

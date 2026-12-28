@@ -2,8 +2,10 @@ import { keccak_256 } from '@noble/hashes/sha3.js';
 import { bytesToHex, utf8Bytes } from './bytes.js';
 import { normalizeDomain } from './domain.js';
 import { RebisError } from './errors.js';
-import { canonicalizeJson } from './jcs.js';
+import { canonicalizeJson, hasUnpairedSurrogate } from './jcs.js';
 import { isValidSri } from './sri.js';
+
+const hasOwn = Object.prototype.hasOwnProperty;
 
 // Campos exactos del manifiesto v2 (spec/manifest-v2.md §1 y JSON Schema).
 const MANIFEST_FIELDS = [
@@ -32,6 +34,10 @@ const MANIFEST_CHAIN_IDS = new Set([8453, 84532]);
 const REGISTRY_RE = /^0x[0-9a-f]{40}$/;
 const BUILT_AT_RE = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/;
 
+// Base ficticia solo para comprobar que una ruta ya es el pathname serializado
+// por el parser WHATWG, sin depender del dominio del manifiesto.
+const ASSET_URL_BASE = 'https://rebis.invalid';
+
 // Valida un origen externo permitido (`https://host[:port]`):
 // - `new URL` rechaza puertos fuera de rango (mayores a 65535);
 // - `url.origin === origin` exige la forma canónica: sin ruta, query, fragmento,
@@ -59,30 +65,62 @@ function isValidExternalOrigin(origin) {
   }
 }
 
-// Objeto JSON simple: descarta null, arreglos y primitivos. No se exige un
-// prototipo concreto para aceptar objetos creados en otro realm.
+// Objeto JSON plano: acepta Object.prototype de este realm, de otro realm o
+// prototipo nulo; rechaza instancias de Date, Map, Set, RegExp, clases y
+// objetos con prototipos personalizados.
 function isPlainObject(value) {
-  return typeof value === 'object' && value !== null && !Array.isArray(value);
+  if (value === null || typeof value !== 'object' || Array.isArray(value)) return false;
+  const proto = Object.getPrototypeOf(value);
+  if (proto === null) return true;
+  return Object.getPrototypeOf(proto) === null && hasOwn.call(proto, 'constructor');
+}
+
+// Toma una instantánea densa de un arreglo leyendo cada índice una sola vez
+// desde su descriptor de dato. Rechaza huecos, accesores y propiedades extra.
+function snapshotArray(value, fieldName) {
+  if (!Array.isArray(value)) {
+    throw new RebisError('INVALID_MANIFEST', `${fieldName} must be an array`);
+  }
+
+  if (
+    Object.keys(value).length !== value.length ||
+    Object.getOwnPropertySymbols(value).length > 0
+  ) {
+    throw new RebisError('INVALID_MANIFEST', `${fieldName} must be a dense array`);
+  }
+
+  const out = new Array(value.length);
+  for (let index = 0; index < value.length; index += 1) {
+    const descriptor = Object.getOwnPropertyDescriptor(value, index);
+    if (descriptor === undefined || !hasOwn.call(descriptor, 'value')) {
+      throw new RebisError('INVALID_MANIFEST', `${fieldName} must be a dense data array`);
+    }
+    out[index] = descriptor.value;
+  }
+  return out;
 }
 
 // Valida una ruta de `assets` según spec/manifest-v2.md §4:
 // - pathname absoluto, sin query, fragmento, backslash ni `//` en ninguna
 //   posición (evita URLs protocol-relative y ambigüedad al colapsar slashes);
 // - solo ASCII imprimible, con caracteres no ASCII como `%XX` y hex en mayúsculas;
-// - sin segmentos `.` ni `..` (tampoco en su forma percent-encoded que resuelve
-//   el parser de URLs, como `%2e%2e`).
+// - sin segmentos `.` ni `..` (tampoco en sus formas percent-encoded);
+// - debe ser ya el pathname serializado por el parser WHATWG: si el parser
+//   recodifica la ruta o resuelve un segmento dot, el pathname resultante no
+//   coincide y se rechaza.
 function isValidAssetPath(path) {
   if (typeof path !== 'string' || path.length === 0 || path[0] !== '/') return false;
   if (path.includes('//') || /[?#\\]/.test(path)) return false;
   if (/[^\x21-\x7e]/.test(path)) return false;
   if (/%(?![0-9A-F]{2})/.test(path)) return false;
 
-  return !path.split('/').some((segment) => {
-    const lower = segment.toLowerCase();
-    return (
-      lower === '.' || lower === '..' || lower === '.%2e' || lower === '%2e.' || lower === '%2e%2e'
-    );
-  });
+  let url;
+  try {
+    url = new URL(path, ASSET_URL_BASE);
+  } catch {
+    return false;
+  }
+  return url.pathname === path;
 }
 
 // Valida `builtAt`: formato `YYYY-MM-DDTHH:mm:ssZ` y fecha/hora real.
@@ -110,80 +148,118 @@ export function canonicalizeManifest(manifest) {
   }
 
   // 1. Campos exactos: sin faltantes ni adicionales (additionalProperties: false).
+  // Se leen una sola vez como propiedades de dato para evitar getters con
+  // efectos laterales o cambios entre validación y copia.
   const keys = Object.keys(manifest);
-  const missingKeys = MANIFEST_FIELDS.filter(
-    (key) => !Object.prototype.hasOwnProperty.call(manifest, key),
-  );
+  const hasSymbolKeys = Object.getOwnPropertySymbols(manifest).length > 0;
+  const missingKeys = [];
+  const fields = {};
+
+  for (const key of MANIFEST_FIELDS) {
+    const descriptor = Object.getOwnPropertyDescriptor(manifest, key);
+    if (descriptor === undefined) {
+      missingKeys.push(key);
+      continue;
+    }
+    if (!hasOwn.call(descriptor, 'value')) {
+      throw new RebisError('INVALID_MANIFEST', `${key} must be a data property`);
+    }
+    fields[key] = descriptor.value;
+  }
+
   const unknownKeys = keys.filter((key) => !MANIFEST_FIELD_SET.has(key));
-  if (missingKeys.length > 0 || unknownKeys.length > 0) {
+  if (missingKeys.length > 0 || unknownKeys.length > 0 || hasSymbolKeys) {
     const details = [];
     if (missingKeys.length > 0) details.push(`missing: ${missingKeys.join(', ')}`);
     if (unknownKeys.length > 0) details.push(`unknown: ${unknownKeys.join(', ')}`);
+    if (hasSymbolKeys) details.push('unknown: symbol keys');
     throw new RebisError('INVALID_MANIFEST', `invalid manifest fields (${details.join('; ')})`);
   }
 
   // 2. Versión del esquema y red.
-  if (manifest.schema !== 2) {
+  if (fields.schema !== 2) {
     throw new RebisError('INVALID_MANIFEST', 'schema must be 2');
   }
-  if (!Number.isInteger(manifest.chainId) || !MANIFEST_CHAIN_IDS.has(manifest.chainId)) {
+  if (!Number.isInteger(fields.chainId) || !MANIFEST_CHAIN_IDS.has(fields.chainId)) {
     throw new RebisError('INVALID_MANIFEST', 'chainId must be 8453 or 84532');
   }
 
   // 3. Registry: dirección de 20 bytes en minúsculas.
-  if (typeof manifest.registry !== 'string' || !REGISTRY_RE.test(manifest.registry)) {
+  if (typeof fields.registry !== 'string' || !REGISTRY_RE.test(fields.registry)) {
     throw new RebisError('INVALID_MANIFEST', 'registry must be a lowercase 0x address');
   }
 
   // 4. Dominio: debe ser el resultado exacto de normalizeDomain.
   let normalizedDomain;
   try {
-    normalizedDomain = normalizeDomain(manifest.domain);
+    normalizedDomain = normalizeDomain(fields.domain);
   } catch {
     throw new RebisError('INVALID_MANIFEST', 'domain is not a valid domain');
   }
-  if (manifest.domain !== normalizedDomain) {
+  if (fields.domain !== normalizedDomain) {
     throw new RebisError('INVALID_MANIFEST', 'domain must already be normalized');
   }
 
-  // 5. Version informativa: hasta 64 bytes UTF-8 (como el contrato).
-  if (typeof manifest.version !== 'string' || utf8Bytes(manifest.version).length > 64) {
-    throw new RebisError('INVALID_MANIFEST', 'version must be a string of at most 64 UTF-8 bytes');
+  // 5. Version informativa: hasta 64 bytes UTF-8 (como el contrato) y Unicode
+  // válido para que el manifiesto siempre sea canonicalizable por JCS.
+  if (
+    typeof fields.version !== 'string' ||
+    hasUnpairedSurrogate(fields.version) ||
+    utf8Bytes(fields.version).length > 64
+  ) {
+    throw new RebisError(
+      'INVALID_MANIFEST',
+      'version must be a valid UTF-8 string of at most 64 bytes',
+    );
   }
 
   // 6. Timestamp de build con formato y calendario válidos.
-  if (!isValidBuiltAt(manifest.builtAt)) {
+  if (!isValidBuiltAt(fields.builtAt)) {
     throw new RebisError('INVALID_MANIFEST', 'builtAt must be a valid UTC timestamp without ms');
   }
 
-  // 7. Assets: rutas válidas y cada valor un SRI SHA-384 válido.
-  if (!isPlainObject(manifest.assets)) {
+  // 7. Assets: rutas válidas y cada valor un SRI SHA-384 válido. Se toma una
+  // instantánea de las entradas para que la copia devuelta no dependa del objeto
+  // original.
+  if (!isPlainObject(fields.assets)) {
     throw new RebisError('INVALID_MANIFEST', 'assets must be an object');
   }
-  for (const [path, sri] of Object.entries(manifest.assets)) {
+  if (Object.getOwnPropertySymbols(fields.assets).length > 0) {
+    throw new RebisError('INVALID_MANIFEST', 'assets cannot have symbol keys');
+  }
+  const assets = {};
+  for (const path of Object.keys(fields.assets)) {
+    const descriptor = Object.getOwnPropertyDescriptor(fields.assets, path);
+    if (descriptor === undefined || !hasOwn.call(descriptor, 'value')) {
+      throw new RebisError('INVALID_MANIFEST', 'assets must contain data properties');
+    }
+    const sri = descriptor.value;
     if (!isValidAssetPath(path)) {
       throw new RebisError('INVALID_MANIFEST', `invalid asset path: ${JSON.stringify(path)}`);
     }
     if (!isValidSri(sri)) {
       throw new RebisError('INVALID_MANIFEST', `invalid asset SRI for ${JSON.stringify(path)}`);
     }
+    assets[path] = sri;
   }
 
   // 8. Proyección HTML: un SRI SHA-384 válido.
-  if (!isValidSri(manifest.htmlProjection)) {
+  if (!isValidSri(fields.htmlProjection)) {
     throw new RebisError('INVALID_MANIFEST', 'htmlProjection must be a valid SHA-384 SRI');
   }
 
-  // 9. Scripts inline: arreglo de SRI SHA-384 válidos.
-  if (!Array.isArray(manifest.inlineScripts) || !manifest.inlineScripts.every(isValidSri)) {
+  // 9. Scripts inline: arreglo denso de SRI SHA-384 válidos.
+  const inlineScripts = snapshotArray(fields.inlineScripts, 'inlineScripts');
+  if (!inlineScripts.every(isValidSri)) {
     throw new RebisError('INVALID_MANIFEST', 'inlineScripts must be an array of SHA-384 SRI');
   }
 
   // 10. Orígenes externos permitidos: `https://host[:port]` en forma canónica.
-  if (
-    !Array.isArray(manifest.allowedExternalOrigins) ||
-    !manifest.allowedExternalOrigins.every(isValidExternalOrigin)
-  ) {
+  const allowedExternalOrigins = snapshotArray(
+    fields.allowedExternalOrigins,
+    'allowedExternalOrigins',
+  );
+  if (!allowedExternalOrigins.every(isValidExternalOrigin)) {
     throw new RebisError(
       'INVALID_MANIFEST',
       'allowedExternalOrigins must be an array of https origins',
@@ -193,16 +269,16 @@ export function canonicalizeManifest(manifest) {
   // 11. Copia normalizada: arreglos ordenados y sin duplicados; el resto se
   // conserva tal cual. JCS se encarga de ordenar las claves en el paso 4.
   return {
-    schema: manifest.schema,
-    chainId: manifest.chainId,
-    registry: manifest.registry,
-    domain: manifest.domain,
-    version: manifest.version,
-    builtAt: manifest.builtAt,
-    assets: { ...manifest.assets },
-    htmlProjection: manifest.htmlProjection,
-    inlineScripts: sortedUniqueStrings(manifest.inlineScripts),
-    allowedExternalOrigins: sortedUniqueStrings(manifest.allowedExternalOrigins),
+    schema: fields.schema,
+    chainId: fields.chainId,
+    registry: fields.registry,
+    domain: fields.domain,
+    version: fields.version,
+    builtAt: fields.builtAt,
+    assets,
+    htmlProjection: fields.htmlProjection,
+    inlineScripts: sortedUniqueStrings(inlineScripts),
+    allowedExternalOrigins: sortedUniqueStrings(allowedExternalOrigins),
   };
 }
 

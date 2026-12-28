@@ -78,9 +78,9 @@
     "semantic_hash": ""
   },
   "spec/schemas/manifest.schema.json": {
-    "mtime": 1796229464.5282686,
-    "seen": 1797947210.1136234,
-    "ast_hash": "3d84cf60eb56609e7cadce022909ebd0",
+    "mtime": 1798470419.0267305,
+    "seen": 1798470504.258341,
+    "ast_hash": "d0edd8f11ba09280eeffea6daf7e0e25",
     "semantic_hash": ""
   },
   "spec/schemas/verify-output.schema.json": {
@@ -240,9 +240,9 @@
     "semantic_hash": ""
   },
   "spec/manifest-v2.md": {
-    "mtime": 1797875112.6775396,
-    "seen": 1797947210.1137347,
-    "ast_hash": "0150d7f5332c7967939437e6cd8c0c3d",
+    "mtime": 1798470424.4365494,
+    "seen": 1798470504.258453,
+    "ast_hash": "e578f227e492d543a103f3349d44ddae",
     "semantic_hash": ""
   },
   "spec/read-api.md": {
@@ -408,21 +408,21 @@
     "semantic_hash": ""
   },
   "packages/core/scripts/verify-vectors.mjs": {
-    "mtime": 1797875112.6193993,
-    "seen": 1797947210.1135654,
-    "ast_hash": "0a93504d2845183ce50698316fe538e5",
+    "mtime": 1798470386.4486969,
+    "seen": 1798470504.2582822,
+    "ast_hash": "fce65f4e8a5bb7e6df795317a4e85317",
     "semantic_hash": ""
   },
   "packages/core/test-vectors.json": {
-    "mtime": 1797875112.6203985,
-    "seen": 1797947210.1136017,
-    "ast_hash": "778c5fa9c3c9f1ad9d85fca18ec455e0",
+    "mtime": 1798470380.6891766,
+    "seen": 1798470504.2583199,
+    "ast_hash": "8ad0e38c344b457ce325b54cbde5858d",
     "semantic_hash": ""
   },
   "packages/core/test/core.test.js": {
-    "mtime": 1797875112.6214006,
-    "seen": 1797947210.1136057,
-    "ast_hash": "8778dca44ecfe072867c3b75d27719c5",
+    "mtime": 1798470484.301406,
+    "seen": 1798470504.2583237,
+    "ast_hash": "1609a0bea7144b3e0b8d32d47005cdbd",
     "semantic_hash": ""
   },
   "apps/web/src/components/cierre.jsx": {
@@ -462,15 +462,15 @@
     "semantic_hash": ""
   },
   "packages/core/src/jcs.js": {
-    "mtime": 1797947194.9207368,
-    "seen": 1797947210.1135876,
-    "ast_hash": "772e48022975a694a91011ca0a538fc7",
+    "mtime": 1798470322.1146927,
+    "seen": 1798470504.2583055,
+    "ast_hash": "e51d49ed6318698c2baf64827bad50cc",
     "semantic_hash": ""
   },
   "packages/core/src/manifest.js": {
-    "mtime": 1797947194.923981,
-    "seen": 1797947210.1135912,
-    "ast_hash": "cb57b48a4c53226f1cc501d48e4949d3",
+    "mtime": 1798470484.1952934,
+    "seen": 1798470504.2583091,
+    "ast_hash": "68445fd010c0f95d0375d29efcd66e20",
     "semantic_hash": ""
   },
   "packages/core/src/project-id.js": {
@@ -480,9 +480,9 @@
     "semantic_hash": ""
   },
   "packages/core/src/sri.js": {
-    "mtime": 1797947194.929835,
-    "seen": 1797947210.1135979,
-    "ast_hash": "8a2e27a1de9301a74e9359847eb34151",
+    "mtime": 1798470349.904351,
+    "seen": 1798470504.2583163,
+    "ast_hash": "ebacc8d053f2f1a7f0e75113a185d11a",
     "semantic_hash": ""
   }
 }
