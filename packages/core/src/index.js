@@ -8,3 +8,4 @@ export { sha384Sri, isValidSri } from './sri.js';
 export { canonicalizeManifest, manifestHash } from './manifest.js';
 export { encodeProjectIdPreimage, projectId } from './project-id.js';
 export { projectHtml } from './html-projection.js';
+export { dnsTxtName, parseDnsTxt, parseDnsTxtRecords, validateDnsTxt } from './dns-txt.js';

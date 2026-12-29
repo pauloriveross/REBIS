@@ -54,6 +54,10 @@ Lógica pura compartida por CLI, Service Worker y web. No depende de `viem` ni d
 | `canonicalizeManifest(manifest)`, `manifestHash(manifest)`           | Validación, normalización y hash canónico del manifiesto v2                                                 |
 | `encodeProjectIdPreimage(domain, admin)`, `projectId(domain, admin)` | Preimagen ABI y `projectId` equivalente a `keccak256(abi.encode(domain, adminOriginal))`                    |
 | `projectHtml(html, options)`                                         | Proyección de seguridad del HTML, scripts inline, recursos externos y hallazgos (`spec/html-projection.md`) |
+| `dnsTxtName(domain)`                                                 | Nombre DNS `_webintegrity.<dominio>` con el dominio canónico normalizado                                    |
+| `parseDnsTxt(input)`                                                 | Parsea un RR TXT `_webintegrity` según `spec/dns-txt.md` y devuelve `{ v, chain, registry, project }`       |
+| `parseDnsTxtRecords(records, options)`                               | Selecciona el objeto canónico de varios RRs TXT y rechaza ambigüedad, CNAME o ausencia                      |
+| `validateDnsTxt(record, expected)`                                   | Contrasta el TXT contra `chainId`, `registry`, `projectId` y la derivación opcional con `adminOriginal`     |
 
 ```js
 import {
@@ -68,6 +72,8 @@ import {
 ```
 
 `projectHtml` acepta un `string` o bytes (`Uint8Array`, `ArrayBuffer`, `DataView`) y las opciones `{ domain, allowedExternalOrigins, localAllowedExternalOrigins, allowedElements }`. Devuelve `{ projection, inlineScripts, htmlProjection, externalResources, findings }`. La proyección, los scripts inline y los hallazgos se calculan sobre el árbol de `parse5`; los fixtures usados por tests y vectores viven en [`fixtures/`](fixtures/).
+
+`parseDnsTxt` acepta el contenido de un RR TXT como `string` o como arreglo de character-strings DNS ya desentrecomillados por el adaptador DoH (`spec/dns-txt.md` §4.9) y devuelve el objeto canónico o lanza `RebisError` con un código `TXT_*`. `parseDnsTxtRecords` resuelve varios RRs del mismo nombre (`NO_TXT`, `TXT_AMBIGUOUS`, `TXT_CNAME_DELEGATION`) y falla cerrado si hay RR ajenos al protocolo en `_webintegrity.<dominio>`. `validateDnsTxt` exige un objeto canónico (si no, `TXT_INVALID_FORMAT`), devuelve los hallazgos `FAIL` contra la configuración (`CHAIN_MISMATCH`, `REGISTRY_MISMATCH`, `PROJECT_MISMATCH`, `PROJECT_ID`) y, si se usa `adminOriginal`, requiere `expected.domain`. La consulta DoH y la comparación de resolutores quedan para el CLI y los clientes de verificación; estas funciones son lógica pura compartida.
 
 ## El contrato
 
@@ -93,9 +99,9 @@ El estado global es el peor de los chequeos (`FAIL` > `ERROR` > `PENDING` > `WAR
 ## Estado actual
 
 - **Contrato**: implementado con **54 tests** (0 fallos): unitarios, layout, fuzz e invariantes. Cobertura del contrato: **98.48% de líneas** y **100% de ramas**; layout 3 + 2 verificado. Los invariantes corren **256 runs × 64 llamadas (16,384)** sin reverts. Slither 0.11.6 analizó el contrato sin hallazgos (102 detectores, 0 resultados). El historial registra un despliegue del contrato en testnet.
-- **`@rebis/core`**: implementado y auditado hasta la Parte 3, con **173 tests** y **148 checks de vectores**. Cubre dominio, `projectId`, JCS, SRI, manifiesto v2, `manifestHash` y proyección HTML (`projectHtml`). Los vectores positivos de `projectId` y `manifestHash` se contrastan contra `cast` de Foundry; los de la proyección se contrastan contra un JCS de referencia y SHA-384 de `node:crypto`, usando los 20 fixtures de [`fixtures/`](fixtures/). Los negativos exigen el `code` de error esperado.
+- **`@rebis/core`**: implementado y auditado hasta la Parte 3 más el parser/validador DNS TXT, con **223 tests** y **194 checks de vectores**. Cubre dominio, `projectId`, JCS, SRI, manifiesto v2, `manifestHash`, proyección HTML (`projectHtml`) y registros TXT `_webintegrity` (`parseDnsTxt`, `parseDnsTxtRecords`, `validateDnsTxt`, `dnsTxtName`). Los vectores positivos de `projectId` y `manifestHash` se contrastan contra `cast` de Foundry; los de la proyección se contrastan contra un JCS de referencia y SHA-384 de `node:crypto`, usando los 20 fixtures de [`fixtures/`](fixtures/); los de `dnsTxt` se contrastan contra la gramática y los códigos de error de `spec/dns-txt.md`. Los negativos exigen el `code` de error esperado.
 - **`apps/web`**: portada estática en React y JavaScript.
-- **Pendientes**: CLI, Service Worker, verificación desde la web y GitHub Action.
+- **Pendientes**: CLI (incluida la consulta DoH y la comparación de los dos resolutores), Service Worker, verificación desde la web y GitHub Action.
 
 ### Despliegue en Base Sepolia
 

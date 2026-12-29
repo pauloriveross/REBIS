@@ -7,6 +7,8 @@ import {
   encodeProjectIdPreimage,
   manifestHash,
   normalizeDomain,
+  parseDnsTxt,
+  parseDnsTxtRecords,
   projectHtml,
   projectId,
   RebisError,
@@ -207,6 +209,37 @@ for (const vector of vectors.htmlProjection) {
     `core inline ${label}`,
   );
   assertEqual(result.htmlProjection, vector.hash, `core hash ${label}`);
+}
+
+// 7. Registro TXT `_webintegrity`: vectores de gramática y de conjunto de RRs.
+//    Cada vector con `records` ejercita `parseDnsTxtRecords` (múltiples RRs,
+//    CNAME y ausencia); el resto ejercita `parseDnsTxt` (un RR, que puede venir
+//    como string o como arreglo de character-strings DNS). Los positivos se
+//    comparan por JCS/JSON para que el orden de claves no afecte y se exige
+//    que el objeto devuelto sea idéntico al `expected` del vector.
+for (const vector of vectors.dnsTxt) {
+  const label = `dnsTxt ${JSON.stringify(vector.input ?? vector.records)}`;
+  const usesRecords = Object.prototype.hasOwnProperty.call(vector, 'records');
+
+  if (vector.error) {
+    expectCoreError(
+      () =>
+        usesRecords
+          ? parseDnsTxtRecords(vector.records, { cname: vector.cname === true })
+          : parseDnsTxt(vector.input),
+      vector.error,
+      label,
+    );
+    continue;
+  }
+
+  const actual = usesRecords
+    ? parseDnsTxtRecords(vector.records, { cname: false })
+    : parseDnsTxt(vector.input);
+  assertEqual(referenceJcs(actual), referenceJcs(vector.expected), `canonical ${label}`);
+  assertEqual(actual.v, 1, `v ${label}`);
+  assertEqual(actual.registry, actual.registry.toLowerCase(), `registry lowercase ${label}`);
+  assertEqual(actual.project, actual.project.toLowerCase(), `project lowercase ${label}`);
 }
 
 console.log(`vectors ok (${checks} checks)`);
