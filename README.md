@@ -25,6 +25,11 @@ manifiesto + SRI    hash on-chain   vivo contra el hash
 
 El registro DNS **TXT `_webintegrity.<dominio>`** publica el `projectId` (no la wallet admin), así que rotar el admin no rompe la verificación.
 
+### Requisitos del hosting
+
+- **Cloudflare Rocket Loader y Auto Minify deben estar desactivados**: reescriben scripts/HTML y alteran la ejecución respecto al build, por lo que la proyección y el SRI dejan de coincidir.
+- **Web Analytics/Insights** solo se acepta si su origen figura en `allowedExternalOrigins`.
+
 ## Piezas
 
 | Pieza                   | Rol                                                                    |

@@ -102,9 +102,9 @@
     "semantic_hash": ""
   },
   "README.md": {
-    "mtime": 1798470783.6056757,
-    "seen": 1798470794.1226807,
-    "ast_hash": "1218c6f8bc90be84683bfced12e51c35",
+    "mtime": 1798555173.534682,
+    "seen": 1798555199.383983,
+    "ast_hash": "b70d6521c8bafe334d0b04843cfda357",
     "semantic_hash": ""
   },
   "action/README.md": {
@@ -234,9 +234,9 @@
     "semantic_hash": ""
   },
   "spec/html-projection.md": {
-    "mtime": 1796302199.6641269,
-    "seen": 1797947210.1137311,
-    "ast_hash": "0173fa2b85171b27fd6e40698c76f9a2",
+    "mtime": 1798555180.8745358,
+    "seen": 1798555199.3840122,
+    "ast_hash": "f2c430cf6f928f4011531c0c95f0fe69",
     "semantic_hash": ""
   },
   "spec/manifest-v2.md": {
