@@ -35,7 +35,7 @@ El registro DNS **TXT `_webintegrity.<dominio>`** publica el `projectId` (no la 
 | Pieza                   | Rol                                                                    |
 | ----------------------- | ---------------------------------------------------------------------- |
 | `contracts/`            | `WebIntegrityRegistry`: anclaje, confirmación y revocación de releases |
-| `packages/core/`        | JCS, SHA-384, dominio, `projectId` y manifiesto (`manifestHash`)       |
+| `packages/core/`        | JCS, SHA-384, dominio, `projectId`, manifiesto y proyección HTML       |
 | `packages/cli/`         | `build`, `anchor`, `verify` y `watch` (pendiente)                      |
 | `packages/sw-verifier/` | Service Worker que verifica assets en runtime (pendiente)              |
 | `apps/web/`             | Portada pública del proyecto                                           |
@@ -45,14 +45,15 @@ El registro DNS **TXT `_webintegrity.<dominio>`** publica el `projectId` (no la 
 
 Lógica pura compartida por CLI, Service Worker y web. No depende de `viem` ni de la red; su API pública se exporta desde `packages/core/src/index.js`:
 
-| Export                                                               | Responsabilidad                                                                                      |
-| -------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
-| `RebisError`                                                         | Error con `code` estable (`INVALID_DOMAIN`, `INVALID_JSON`, `INVALID_SRI`, `INVALID_MANIFEST`, etc.) |
-| `normalizeDomain(input)`                                             | Normalización IDNA2008 / UTS #46 a Punycode ASCII en minúsculas                                      |
-| `canonicalizeJson(value)`                                            | JCS RFC 8785 con validación estricta del modelo JSON                                                 |
-| `sha384Sri(data)`, `isValidSri(value)`                               | Cálculo y validación de SRI SHA-384                                                                  |
-| `canonicalizeManifest(manifest)`, `manifestHash(manifest)`           | Validación, normalización y hash canónico del manifiesto v2                                          |
-| `encodeProjectIdPreimage(domain, admin)`, `projectId(domain, admin)` | Preimagen ABI y `projectId` equivalente a `keccak256(abi.encode(domain, adminOriginal))`             |
+| Export                                                               | Responsabilidad                                                                                             |
+| -------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| `RebisError`                                                         | Error con `code` estable (`INVALID_DOMAIN`, `INVALID_JSON`, `INVALID_SRI`, `INVALID_MANIFEST`, etc.)        |
+| `normalizeDomain(input)`                                             | Normalización IDNA2008 / UTS #46 a Punycode ASCII en minúsculas                                             |
+| `canonicalizeJson(value)`                                            | JCS RFC 8785 con validación estricta del modelo JSON                                                        |
+| `sha384Sri(data)`, `isValidSri(value)`                               | Cálculo y validación de SRI SHA-384                                                                         |
+| `canonicalizeManifest(manifest)`, `manifestHash(manifest)`           | Validación, normalización y hash canónico del manifiesto v2                                                 |
+| `encodeProjectIdPreimage(domain, admin)`, `projectId(domain, admin)` | Preimagen ABI y `projectId` equivalente a `keccak256(abi.encode(domain, adminOriginal))`                    |
+| `projectHtml(html, options)`                                         | Proyección de seguridad del HTML, scripts inline, recursos externos y hallazgos (`spec/html-projection.md`) |
 
 ```js
 import {
@@ -60,10 +61,13 @@ import {
   canonicalizeManifest,
   manifestHash,
   normalizeDomain,
+  projectHtml,
   projectId,
   sha384Sri,
 } from '@rebis/core';
 ```
+
+`projectHtml` acepta un `string` o bytes (`Uint8Array`, `ArrayBuffer`, `DataView`) y las opciones `{ domain, allowedExternalOrigins, localAllowedExternalOrigins, allowedElements }`. Devuelve `{ projection, inlineScripts, htmlProjection, externalResources, findings }`. La proyección, los scripts inline y los hallazgos se calculan sobre el árbol de `parse5`; los fixtures usados por tests y vectores viven en [`fixtures/`](fixtures/).
 
 ## El contrato
 
@@ -89,9 +93,9 @@ El estado global es el peor de los chequeos (`FAIL` > `ERROR` > `PENDING` > `WAR
 ## Estado actual
 
 - **Contrato**: implementado con **54 tests** (0 fallos): unitarios, layout, fuzz e invariantes. Cobertura del contrato: **98.48% de líneas** y **100% de ramas**; layout 3 + 2 verificado. Los invariantes corren **256 runs × 64 llamadas (16,384)** sin reverts. Slither 0.11.6 analizó el contrato sin hallazgos (102 detectores, 0 resultados). El historial registra un despliegue del contrato en testnet.
-- **`@rebis/core`**: implementado y auditado (Parte 2), con **125 tests** y **88 checks de vectores**. Cubre dominio, `projectId`, JCS, SRI, manifiesto v2 y `manifestHash`. Los vectores positivos de `projectId` y `manifestHash` se contrastan contra `cast` de Foundry; los negativos exigen el `code` de error esperado.
+- **`@rebis/core`**: implementado y auditado hasta la Parte 3, con **173 tests** y **148 checks de vectores**. Cubre dominio, `projectId`, JCS, SRI, manifiesto v2, `manifestHash` y proyección HTML (`projectHtml`). Los vectores positivos de `projectId` y `manifestHash` se contrastan contra `cast` de Foundry; los de la proyección se contrastan contra un JCS de referencia y SHA-384 de `node:crypto`, usando los 20 fixtures de [`fixtures/`](fixtures/). Los negativos exigen el `code` de error esperado.
 - **`apps/web`**: portada estática en React y JavaScript.
-- **Pendientes**: proyección HTML en core (Parte 3), CLI, Service Worker, verificación desde la web y GitHub Action.
+- **Pendientes**: CLI, Service Worker, verificación desde la web y GitHub Action.
 
 ### Despliegue en Base Sepolia
 

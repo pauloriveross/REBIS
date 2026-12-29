@@ -7,6 +7,7 @@ import {
   encodeProjectIdPreimage,
   manifestHash,
   normalizeDomain,
+  projectHtml,
   projectId,
   RebisError,
   sha384Sri,
@@ -149,6 +150,63 @@ for (const vector of vectors.sri) {
 
   assertEqual(openssl, vector.expected, `openssl ${label}`);
   assertEqual(sha384Sri(vector.input), vector.expected, `core ${label}`);
+}
+
+// Implementación JCS de referencia, independiente de `canonicalizeJson` y del
+// paquete `canonicalize`. Los vectores de proyección solo contienen strings,
+// null y objetos planos; alcanza con ordenar claves por UTF-16 (sort nativo)
+// y serializar con JSON.stringify. Se usa para comprobar que `expectedCanonical`
+// y `hash` guardados en el vector son coherentes entre sí y con el fixture.
+function referenceJcs(value) {
+  if (value === null || typeof value !== 'object') return JSON.stringify(value);
+  if (Array.isArray(value)) return `[${value.map(referenceJcs).join(',')}]`;
+  const keys = Object.keys(value).sort();
+  return `{${keys.map((key) => `${JSON.stringify(key)}:${referenceJcs(value[key])}`).join(',')}}`;
+}
+
+function sha384Node(text) {
+  return `sha384-${createHash('sha384').update(text, 'utf8').digest('base64')}`;
+}
+
+// 6. Proyección HTML: por cada vector se lee el fixture de `fixtures/`, se
+//    ejecuta `projectHtml` y se contrastan `projection`, `inlineScripts` y
+//    `htmlProjection`. Antes, el propio script recalcula de forma independiente
+//    el JCS de `expected`, el SHA-384 del canonical (Node crypto) y el SHA-384
+//    de cada `inlineSource`, para validar que el vector no copia la salida de
+//    core ni quedó desactualizado respecto del fixture.
+for (const vector of vectors.htmlProjection) {
+  const label = `htmlProjection ${vector.fixture}`;
+
+  const referenceCanonical = referenceJcs(vector.expected);
+  assertEqual(referenceCanonical, vector.expectedCanonical, `reference canonical ${label}`);
+  assertEqual(sha384Node(referenceCanonical), vector.hash, `node hash ${label}`);
+
+  const expectedInline = [
+    ...new Set((vector.inlineSources ?? []).map((source) => sha384Node(source))),
+  ].sort();
+  assertEqual(
+    JSON.stringify(expectedInline),
+    JSON.stringify(vector.inlineScripts),
+    `inline ${label}`,
+  );
+
+  // Se lee el fixture como Buffer crudo (sin `'utf8'`) para ejercitar también
+  // el sniffing de charset y la decodificación estricta de `projectHtml`.
+  const fixtureHtml = readFileSync(new URL(`../../../fixtures/${vector.fixture}`, import.meta.url));
+  const result = projectHtml(fixtureHtml, {
+    domain: vector.domain,
+    allowedExternalOrigins: vector.allowedExternalOrigins ?? [],
+    localAllowedExternalOrigins: vector.localAllowedExternalOrigins ?? [],
+    allowedElements: vector.allowedElements ?? [],
+  });
+
+  assertEqual(referenceJcs(result.projection), referenceCanonical, `projection ${label}`);
+  assertEqual(
+    JSON.stringify(result.inlineScripts),
+    JSON.stringify(vector.inlineScripts),
+    `core inline ${label}`,
+  );
+  assertEqual(result.htmlProjection, vector.hash, `core hash ${label}`);
 }
 
 console.log(`vectors ok (${checks} checks)`);

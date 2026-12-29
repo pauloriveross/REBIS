@@ -418,5 +418,248 @@
       },
       "error": "INVALID_MANIFEST"
     }
+  ],
+  "htmlProjection": [
+    {
+      "fixture": "cloudflare-clean.html",
+      "domain": "tudominio.cl",
+      "expected": [
+        {
+          "tag": "link",
+          "url": "/assets/index-B2m4qP.css",
+          "integrity": "sha384-OLBgp1GsljhM2TJ+sbHjaiH9txEUvgdDTAzHv2P24donTt6/529l+9Ua0vFImLlb",
+          "crossorigin": "anonymous",
+          "type": null,
+          "rel": "stylesheet"
+        },
+        {
+          "tag": "script",
+          "url": "/assets/index-D8x9kL.js",
+          "integrity": "sha384-ywB1P0WjXou1oD1pmsZQBycsMqsO3tFjGotgWkP/W+2AhgcroefMI1i67KE0yCWn",
+          "crossorigin": "anonymous",
+          "type": "module",
+          "rel": null
+        }
+      ],
+      "expectedCanonical": "[{\"crossorigin\":\"anonymous\",\"integrity\":\"sha384-OLBgp1GsljhM2TJ+sbHjaiH9txEUvgdDTAzHv2P24donTt6/529l+9Ua0vFImLlb\",\"rel\":\"stylesheet\",\"tag\":\"link\",\"type\":null,\"url\":\"/assets/index-B2m4qP.css\"},{\"crossorigin\":\"anonymous\",\"integrity\":\"sha384-ywB1P0WjXou1oD1pmsZQBycsMqsO3tFjGotgWkP/W+2AhgcroefMI1i67KE0yCWn\",\"rel\":null,\"tag\":\"script\",\"type\":\"module\",\"url\":\"/assets/index-D8x9kL.js\"}]",
+      "hash": "sha384-BlhR+9v9jUlFtMI5BxuJAz56Pau3YUNw+fQNJtfAryxQej4xGp5kZzocFsxom9RC",
+      "inlineSources": ["window.__REBIS_BOOT__ = true;"],
+      "inlineScripts": ["sha384-cjfi3/A87RairWKBFdibQa9e9J6J7wc9O5LAetolpUO7G6ZJfRjfbhGlYW0QE8j/"]
+    },
+    {
+      "fixture": "cloudflare-analytics.html",
+      "domain": "tudominio.cl",
+      "allowedExternalOrigins": ["https://static.cloudflareinsights.com"],
+      "expected": [
+        {
+          "tag": "link",
+          "url": "/assets/index-B2m4qP.css",
+          "integrity": "sha384-OLBgp1GsljhM2TJ+sbHjaiH9txEUvgdDTAzHv2P24donTt6/529l+9Ua0vFImLlb",
+          "crossorigin": "anonymous",
+          "type": null,
+          "rel": "stylesheet"
+        },
+        {
+          "tag": "script",
+          "url": "/assets/index-D8x9kL.js",
+          "integrity": "sha384-ywB1P0WjXou1oD1pmsZQBycsMqsO3tFjGotgWkP/W+2AhgcroefMI1i67KE0yCWn",
+          "crossorigin": "anonymous",
+          "type": "module",
+          "rel": null
+        }
+      ],
+      "expectedCanonical": "[{\"crossorigin\":\"anonymous\",\"integrity\":\"sha384-OLBgp1GsljhM2TJ+sbHjaiH9txEUvgdDTAzHv2P24donTt6/529l+9Ua0vFImLlb\",\"rel\":\"stylesheet\",\"tag\":\"link\",\"type\":null,\"url\":\"/assets/index-B2m4qP.css\"},{\"crossorigin\":\"anonymous\",\"integrity\":\"sha384-ywB1P0WjXou1oD1pmsZQBycsMqsO3tFjGotgWkP/W+2AhgcroefMI1i67KE0yCWn\",\"rel\":null,\"tag\":\"script\",\"type\":\"module\",\"url\":\"/assets/index-D8x9kL.js\"}]",
+      "hash": "sha384-BlhR+9v9jUlFtMI5BxuJAz56Pau3YUNw+fQNJtfAryxQej4xGp5kZzocFsxom9RC",
+      "inlineSources": ["window.__REBIS_BOOT__ = true;"],
+      "inlineScripts": ["sha384-cjfi3/A87RairWKBFdibQa9e9J6J7wc9O5LAetolpUO7G6ZJfRjfbhGlYW0QE8j/"]
+    },
+    {
+      "fixture": "cloudflare-rocket-loader.html",
+      "domain": "tudominio.cl",
+      "expected": [
+        {
+          "tag": "link",
+          "url": "/assets/index-B2m4qP.css",
+          "integrity": "sha384-OLBgp1GsljhM2TJ+sbHjaiH9txEUvgdDTAzHv2P24donTt6/529l+9Ua0vFImLlb",
+          "crossorigin": "anonymous",
+          "type": null,
+          "rel": "stylesheet"
+        }
+      ],
+      "expectedCanonical": "[{\"crossorigin\":\"anonymous\",\"integrity\":\"sha384-OLBgp1GsljhM2TJ+sbHjaiH9txEUvgdDTAzHv2P24donTt6/529l+9Ua0vFImLlb\",\"rel\":\"stylesheet\",\"tag\":\"link\",\"type\":null,\"url\":\"/assets/index-B2m4qP.css\"}]",
+      "hash": "sha384-Dv88DndYRlxBDUJbgPo5T3QvD1M6lNh6HEfwv5cMFU4saQJWk+CnI2a0mCCJg68A",
+      "inlineSources": ["window.__REBIS_BOOT__ = true;"],
+      "inlineScripts": ["sha384-cjfi3/A87RairWKBFdibQa9e9J6J7wc9O5LAetolpUO7G6ZJfRjfbhGlYW0QE8j/"]
+    },
+    {
+      "fixture": "netlify.html",
+      "domain": "tudominio.cl",
+      "expected": [
+        {
+          "tag": "link",
+          "url": "/assets/app.css",
+          "integrity": null,
+          "crossorigin": null,
+          "type": null,
+          "rel": "stylesheet"
+        },
+        {
+          "tag": "script",
+          "url": "/assets/app.js",
+          "integrity": "sha384-ywB1P0WjXou1oD1pmsZQBycsMqsO3tFjGotgWkP/W+2AhgcroefMI1i67KE0yCWn",
+          "crossorigin": null,
+          "type": "module",
+          "rel": null
+        }
+      ],
+      "expectedCanonical": "[{\"crossorigin\":null,\"integrity\":null,\"rel\":\"stylesheet\",\"tag\":\"link\",\"type\":null,\"url\":\"/assets/app.css\"},{\"crossorigin\":null,\"integrity\":\"sha384-ywB1P0WjXou1oD1pmsZQBycsMqsO3tFjGotgWkP/W+2AhgcroefMI1i67KE0yCWn\",\"rel\":null,\"tag\":\"script\",\"type\":\"module\",\"url\":\"/assets/app.js\"}]",
+      "hash": "sha384-T60aMn6edpcU3G40RCRvdBLMWhJvK8vFmVPv/ptvH4/QOfPj62lXVGzQXjGD/Fi1",
+      "inlineSources": ["document.documentElement.dataset.ready = 'netlify';"],
+      "inlineScripts": ["sha384-p2tbS4e+rB496em95Gf7n9/OeGgBq9dQmaZakGNRYPf/VVeSY7ac4yXnUkp/WIgY"]
+    },
+    {
+      "fixture": "cloudflare-pages.html",
+      "domain": "tudominio.cl",
+      "expected": [
+        {
+          "tag": "link",
+          "url": "/assets/site.css",
+          "integrity": null,
+          "crossorigin": null,
+          "type": null,
+          "rel": "stylesheet"
+        },
+        {
+          "tag": "link",
+          "url": "/assets/vendor.js",
+          "integrity": null,
+          "crossorigin": null,
+          "type": null,
+          "rel": "modulepreload"
+        },
+        {
+          "tag": "script",
+          "url": "/assets/site.js",
+          "integrity": null,
+          "crossorigin": null,
+          "type": "module",
+          "rel": null
+        }
+      ],
+      "expectedCanonical": "[{\"crossorigin\":null,\"integrity\":null,\"rel\":\"stylesheet\",\"tag\":\"link\",\"type\":null,\"url\":\"/assets/site.css\"},{\"crossorigin\":null,\"integrity\":null,\"rel\":\"modulepreload\",\"tag\":\"link\",\"type\":null,\"url\":\"/assets/vendor.js\"},{\"crossorigin\":null,\"integrity\":null,\"rel\":null,\"tag\":\"script\",\"type\":\"module\",\"url\":\"/assets/site.js\"}]",
+      "hash": "sha384-Vz7Q4gkwBCKPUKTWJL8K54fkKXBJK18vlmvt9X3lSmC5srmuU13TVM/S1Uvi5a9F",
+      "inlineSources": [],
+      "inlineScripts": []
+    },
+    {
+      "fixture": "inline-module.html",
+      "domain": "tudominio.cl",
+      "expected": [],
+      "expectedCanonical": "[]",
+      "hash": "sha384-ViEJsFTLRCj8U2B7EHwKzfkd5DS5kKApX1Fu8qrXnvyQIjiUTnbULyG89xC/pMVU",
+      "inlineSources": [
+        "import { init } from '/assets/init.js'; init();",
+        "window.__CLASSIC__ = 1;"
+      ],
+      "inlineScripts": [
+        "sha384-3JkS1bYyHeKSU+wi6N6be4asc46dtIdM4zvgA5e676PacyuO0PG9OMUFtpFXkr4W",
+        "sha384-7mBEl70wTtMLEGIyOxiLhSh2kb5OH+qBiEYph4RqGX7vyRwxKIfpPmLzWpv0qrp0"
+      ]
+    },
+    {
+      "fixture": "json-ld.html",
+      "domain": "tudominio.cl",
+      "expected": [],
+      "expectedCanonical": "[]",
+      "hash": "sha384-ViEJsFTLRCj8U2B7EHwKzfkd5DS5kKApX1Fu8qrXnvyQIjiUTnbULyG89xC/pMVU",
+      "inlineSources": [],
+      "inlineScripts": []
+    },
+    {
+      "fixture": "script-duplicate.html",
+      "domain": "tudominio.cl",
+      "expected": [
+        {
+          "tag": "script",
+          "url": "/assets/app.js",
+          "integrity": null,
+          "crossorigin": null,
+          "type": null,
+          "rel": null
+        },
+        {
+          "tag": "script",
+          "url": "/assets/app.js",
+          "integrity": null,
+          "crossorigin": null,
+          "type": null,
+          "rel": null
+        },
+        {
+          "tag": "script",
+          "url": "/assets/vendor.js",
+          "integrity": null,
+          "crossorigin": null,
+          "type": "module",
+          "rel": null
+        }
+      ],
+      "expectedCanonical": "[{\"crossorigin\":null,\"integrity\":null,\"rel\":null,\"tag\":\"script\",\"type\":null,\"url\":\"/assets/app.js\"},{\"crossorigin\":null,\"integrity\":null,\"rel\":null,\"tag\":\"script\",\"type\":null,\"url\":\"/assets/app.js\"},{\"crossorigin\":null,\"integrity\":null,\"rel\":null,\"tag\":\"script\",\"type\":\"module\",\"url\":\"/assets/vendor.js\"}]",
+      "hash": "sha384-vpx2Cu+lD5+nyADPbdPiChfRiATbV/y6MwedBARUfgtojhlNIpH4onfqjtORxNK0",
+      "inlineSources": [],
+      "inlineScripts": []
+    },
+    {
+      "fixture": "unicode-percent.html",
+      "domain": "tudominio.cl",
+      "expected": [
+        {
+          "tag": "script",
+          "url": "/assets/%C3%91.js",
+          "integrity": null,
+          "crossorigin": null,
+          "type": null,
+          "rel": null
+        },
+        {
+          "tag": "script",
+          "url": "/assets/%C3%B1.js",
+          "integrity": null,
+          "crossorigin": null,
+          "type": null,
+          "rel": null
+        },
+        {
+          "tag": "script",
+          "url": "/assets/%C3%B1and%C3%BA.js",
+          "integrity": null,
+          "crossorigin": null,
+          "type": null,
+          "rel": null
+        }
+      ],
+      "expectedCanonical": "[{\"crossorigin\":null,\"integrity\":null,\"rel\":null,\"tag\":\"script\",\"type\":null,\"url\":\"/assets/%C3%91.js\"},{\"crossorigin\":null,\"integrity\":null,\"rel\":null,\"tag\":\"script\",\"type\":null,\"url\":\"/assets/%C3%B1.js\"},{\"crossorigin\":null,\"integrity\":null,\"rel\":null,\"tag\":\"script\",\"type\":null,\"url\":\"/assets/%C3%B1and%C3%BA.js\"}]",
+      "hash": "sha384-bOXe1f+f1ahwRHpSl4Gw0jSELRDUOduL9I93B6Jpfr9UFj52ApRwqbecoHJgXFsS",
+      "inlineSources": [],
+      "inlineScripts": []
+    },
+    {
+      "fixture": "script-in-template.html",
+      "domain": "tudominio.cl",
+      "expected": [
+        {
+          "tag": "script",
+          "url": "/assets/template-widget.js",
+          "integrity": null,
+          "crossorigin": null,
+          "type": null,
+          "rel": null
+        }
+      ],
+      "expectedCanonical": "[{\"crossorigin\":null,\"integrity\":null,\"rel\":null,\"tag\":\"script\",\"type\":null,\"url\":\"/assets/template-widget.js\"}]",
+      "hash": "sha384-iogr1LWLya4826qnBwQmuDRIJTP1EYik7vZAtdt5tZQ1o3BtDTJFjlfhuDEEKOVW",
+      "inlineSources": ["window.__TEMPLATE__ = 1;"],
+      "inlineScripts": ["sha384-sb6cN1eFOsHT62q7upXJtcQMq0A70qV2CtJhO5Q6/NO3R+3rxjCdpYWDRPNDrkeH"]
+    }
   ]
 }

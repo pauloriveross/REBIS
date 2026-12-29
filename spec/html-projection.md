@@ -7,7 +7,9 @@ Define exactamente qué se extrae de `index.html`, cómo se normaliza, cómo se 
 ## 1. Entrada
 
 - Se analiza **solo** la página `/` (el `index.html` servido). Las rutas SPA que devuelven el mismo HTML no se verifican por separado en v1.
-- El HTML se parsea con `parse5` y se trabaja sobre el árbol resultante, no sobre los bytes crudos. El charset se resuelve según el propio HTML; si no se puede decodificar, `FAIL (HTML_UNDECODABLE)`.
+- El HTML se parsea con `parse5` y se trabaja sobre el árbol resultante, no sobre los bytes crudos. El charset se resuelve según el propio HTML; si no se puede decodificar, `FAIL (HTML_UNDECODABLE)`. Se acepta `string` o bytes (`Uint8Array`, `ArrayBuffer`, `DataView`). Para bytes: se respeta el BOM (UTF-8, UTF-16LE, UTF-16BE) y, si no hay BOM, se busca `<meta charset>` / `<meta http-equiv="content-type">` en los primeros 1024 bytes con un pre-scan que ignora comentarios, declaraciones y el contenido de elementos rawtext (`script`, `style`, `textarea`, `title`, `xmp`, `iframe`, `noembed`, `noframes`, `noscript`, `plaintext`); si no hay declaración, se usa `utf-8`. La decodificación es estricta (`fatal: true`). Un string de entrada o un texto decodificado que contenga NUL (`U+0000`) se rechaza con `HTML_UNDECODABLE`: es la señal típica de UTF-16 sin BOM decodificado como UTF-8, que dejaría una proyección vacía y un hash falso. Un charset desconocido también da `HTML_UNDECODABLE`.
+- El contenido de `<noscript>` se trata como texto crudo, igual que un navegador con JavaScript activado: `parse5` se invoca como `parse(html)` sin opciones (`scriptingEnabled: true` por defecto). Pasar `scriptingEnabled: false` cambiaría el árbol y el hash; no debe hacerse.
+- El charset se resuelve ANTES de parsear; el árbol de `parse5` resultado de `parse(html)` es la única fuente de nodos, atributos y texto.
 - `parse5` se declara en `dependencies` de `@rebis/core` (no en `devDependencies`) y se importa solo desde su entrypoint raíz (`parse5`). No se usa `parse5-htmlparser2-tree-adapter` ni APIs de Node en el código compartido, para que el bundle de `@rebis/sw-verifier` funcione en navegador/Service Worker.
 - No se ejecuta JavaScript ni se renderiza el DOM. La proyección es estática.
 - Los comentarios y los atributos `data-cf-*` se ignoran.
@@ -62,7 +64,7 @@ Ejemplo:
 
 - `<script>` sin `src`: se trata en §5.
 - `script` y `link` de otro origen: no entran en la proyección; se evalúan con `HTML_EXTERNAL` contra `allowedExternalOrigins`.
-- `link` con `rel` `icon`, `manifest`, `canonical`, `alternate`, `prefetch` o `dns-prefetch`: no son ejecutables, no entran.
+- `link` con `rel` `icon`, `manifest`, `canonical`, `alternate`, `prefetch`, `dns-prefetch` o `preconnect`: no son ejecutables, no entran en la proyección ni en `externalResources` (tampoco generan hallazgos). Es deliberado: `prefetch`, `dns-prefetch` y `preconnect` no ejecutan código; un auditor que quiera vigilar filtraciones de metadatos hacia orígenes externos lo hace fuera de v1.
 - `link rel=preload` con `as` distinto de `script` o `style`: no entra.
 - `link rel=modulepreload`: entra.
 - Atributos no listados (`async`, `defer`, `media`, `nonce`, `fetchpriority`, etc.): no entran. No cambian el código que se ejecuta.
@@ -76,7 +78,7 @@ Ejemplo:
 4. Se considera **mismo origen** solo si el esquema es `https`, el host es exactamente el dominio canónico y el puerto es el 443 (implícito o explícito). `www.tudominio.cl` no es el mismo origen que `tudominio.cl`.
 5. Se conserva el `pathname` serializado por el parser WHATWG URL, con el porcentaje en mayúsculas. No se decodifica.
 6. Se descartan `query` y `fragment`. La Query no forma parte de la ruta del manifiesto; si cambia, el hash del asset sigue protegiendo los bytes.
-7. Se rechazan los segmentos `.` y `..` (`HTML_INVALID_PATH`). Un `pathname` que no empiece por `/` es inválido.
+7. Se rechazan los segmentos `.` y `..` (`HTML_INVALID_PATH`), incluidos los ocultos tras backslash o codificación porcentual (`%2e`, `%2e%2e`) y los valores con espacios exteriores o controles tras el recorte. Un `pathname` que no empiece por `/` es inválido. El doble encoding (`%252e%252e`) no es un dot segment para WHATWG y se conserva literal en el `pathname`. Los valores con esquema no especial (`foo:bar/../baz.js`, `foo:..`) se resuelven como URL absoluta de origen `null` y se clasifican como recurso externo `FAIL`, no como ruta del mismo origen.
 8. Un `src`/`href` vacío es `HTML_EMPTY_URL` (`FAIL`).
 9. Para clasificar esquemas peligrosos en `href`, `src`, `action`, `formaction` y `data`, se toma el valor del atributo ya decodificado por `parse5` y se normaliza con `value.replace(/[\x00-\x20\x7f]+/g, '').toLowerCase()`. Se rechazan `javascript:` y `vbscript:` (`HTML_JAVASCRIPT_URL`), y `data:` y `blob:` (`HTML_DENY_RULE`). Esta limpieza se usa solo para detectar el esquema; la resolución de URLs y el cálculo del `pathname` usan el valor original con el parser WHATWG. `srcdoc` se rechaza siempre (§7).
 10. Un `src`/`href` que resuelve a otro origen no entra en la proyección; se evalúa como externo.
@@ -141,7 +143,7 @@ Además de la proyección, se aplican reglas que no hashean nada. Si se cumplen,
 | `<base>` | Cualquier `<base>` | `HTML_BASE` |
 | Meta refresh | `<meta http-equiv="refresh">` | `HTML_META_REFRESH` |
 | iframe externo | `<iframe src>` a un origen no permitido | `HTML_EXTERNAL_FRAME` |
-| object/embed externo | `<object data>` o `<embed src>` a un origen no permitido | `HTML_EXTERNAL_EMBED` |
+| object/embed | `<object data>` o `<embed src>` (mismo origen o origen no permitido) | `HTML_EXTERNAL_EMBED` |
 | Formulario externo | `<form action>` a un origen no permitido | `HTML_EXTERNAL_FORM` |
 | Atributo `on*` | Cualquier atributo que empiece por `on` y no esté eximido por `allowedElements` | `HTML_INLINE_HANDLER` |
 | URL `javascript:` o `vbscript:` | En `href`, `src`, `action`, `formaction` o `data`, tras eliminar controles/espacios ASCII y pasar a minúsculas | `HTML_JAVASCRIPT_URL` |
@@ -153,6 +155,7 @@ Además de la proyección, se aplican reglas que no hashean nada. Si se cumplen,
 - Los atributos `on*` que ya existían en el build se registran en `allowedElements`; si no, cualquier `onclick` legítimo daría `FAIL`.
 - `srcdoc` se rechaza siempre en v1: permite inyectar un documento completo con scripts sin que la proyección lo vea.
 - Los `<iframe>` al mismo origen también se rechazan si no están en `allowedElements`: un iframe same-origin puede cargar otro HTML no verificado.
+- Los `<object data>` y `<embed src>` se rechazan igual que un `<iframe>`, incluso al mismo origen: pueden cargar HTML u otro contenido activo que la proyección no cubre. Solo se eximen con `allowedElements` (→ `WARN (ALLOWED_ELEMENT)`).
 
 ## 8. `allowedElements`
 

@@ -10,29 +10,13 @@ import {
   manifestHash,
   normalizeDomain,
   projectId,
-  RebisError,
   sha384Sri,
 } from '../src/index.js';
-// Carga síncrona de los vectores de prueba compartidos con `verify-vectors.mjs`.
-// Se usa `new URL(..., import.meta.url)` para resolver la ruta relativa al archivo actual
-// sin depender del directorio de trabajo (`process.cwd()`) desde donde se ejecute Vitest.
-const vectors = JSON.parse(readFileSync(new URL('../test-vectors.json', import.meta.url), 'utf8'));
+import { expectRebisError, vectors } from './helpers.js';
+
 const manifestSchema = JSON.parse(
   readFileSync(new URL('../../../spec/schemas/manifest.schema.json', import.meta.url), 'utf8'),
 );
-
-// Helper para verificar que una función lanza exactamente una instancia de `RebisError`
-// con el `code` esperado (ej. 'INVALID_DOMAIN' o 'INVALID_ADDRESS').
-function expectRebisError(fn, code) {
-  let caught;
-  try {
-    fn();
-  } catch (error) {
-    caught = error;
-  }
-  expect(caught).toBeInstanceOf(RebisError);
-  expect(caught.code).toBe(code);
-}
 
 describe('normalizeDomain', () => {
   // Recorre todos los casos definidos en `test-vectors.json` bajo `domain`:
@@ -617,3 +601,7 @@ describe('manifest.schema.json', () => {
     }
   });
 });
+
+// ---------------------------------------------------------------------------
+// Proyección de seguridad del HTML (spec/html-projection.md)
+// ---------------------------------------------------------------------------
