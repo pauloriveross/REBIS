@@ -2,7 +2,7 @@ import { parse } from 'parse5';
 import { normalizeDomain } from './domain.js';
 import { RebisError } from './errors.js';
 import { canonicalizeJson } from './jcs.js';
-import { sha384Sri } from './sri.js';
+import { isValidSri, sha384Sri } from './sri.js';
 
 // Namespace HTML de parse5. Cualquier otro namespace (SVG o MathML) se trata
 // como ajeno para las reglas de scripts y links.
@@ -613,6 +613,78 @@ function resolveUrlAttribute(rawValue, node, attributeName, baseUrl, baseOrigin,
 
 function sortedUnique(values) {
   return [...new Set(values)].sort();
+}
+
+// Edita solo los atributos SRI; serializar todo el árbol podría cambiar el HTML
+// ajeno al build, incluidas plantillas y scripts inline.
+export function injectHtmlSri(input, { domain, assets }) {
+  const html = decodeHtml(input);
+  let bom = '';
+  if (typeof input !== 'string') {
+    const utf8 = new TextDecoder('utf-8', { ignoreBOM: true }).decode(input);
+    bom = utf8.startsWith('\uFEFF') ? '\uFEFF' : '';
+    if (html !== utf8.slice(bom.length)) {
+      throw new RebisError('HTML_UNDECODABLE', 'build requires UTF-8 HTML');
+    }
+  }
+
+  const baseUrl = `https://${normalizeDomain(domain)}/`;
+  const baseOrigin = new URL(baseUrl).origin;
+  const edits = [];
+  const document = parse(html, { sourceCodeLocationInfo: true });
+
+  function visit(node) {
+    if (node.namespaceURI === HTML_NAMESPACE && node.tagName !== 'template') {
+      const isScript = node.tagName === 'script';
+      const isLink =
+        node.tagName === 'link' &&
+        isExecutableLink(parseRel(getAttribute(node, 'rel')).tokens, node);
+      const attribute = isScript ? 'src' : 'href';
+      const rawUrl = isScript || isLink ? getAttribute(node, attribute) : undefined;
+
+      if (rawUrl !== undefined) {
+        const resolved = resolveUrlAttribute(
+          rawUrl,
+          node,
+          attribute,
+          baseUrl,
+          baseOrigin,
+          (code) => {
+            throw new RebisError(code, `Invalid ${attribute} in index.html`);
+          },
+        );
+        if (resolved.sameOrigin) {
+          const pathname = canonicalSameOriginPath(rawUrl, resolved.url);
+          const integrity = pathname === null ? undefined : assets[pathname];
+          if (pathname === null) {
+            throw new RebisError('HTML_INVALID_PATH', `Invalid ${attribute} in index.html`);
+          }
+          if (integrity === undefined) {
+            throw new RebisError('ASSET_NOT_FOUND', `No build asset for ${pathname}`);
+          }
+          if (!isValidSri(integrity)) {
+            throw new RebisError('INVALID_MANIFEST', `Invalid SRI for ${pathname}`);
+          }
+          const { startTag } = node.sourceCodeLocation;
+          const existing = startTag.attrs.integrity;
+          const insertion = startTag.startOffset + 1 + node.tagName.length;
+          edits.push({
+            start: existing?.startOffset ?? insertion,
+            end: existing?.endOffset ?? insertion,
+            text: `${existing ? '' : ' '}integrity="${integrity}"`,
+          });
+        }
+      }
+    }
+    for (const child of node.childNodes ?? []) visit(child);
+  }
+
+  visit(document);
+  let result = html;
+  for (const { start, end, text } of edits.sort((a, b) => b.start - a.start)) {
+    result = result.slice(0, start) + text + result.slice(end);
+  }
+  return bom + result;
 }
 
 // Analiza un HTML y devuelve la proyección de seguridad junto con los

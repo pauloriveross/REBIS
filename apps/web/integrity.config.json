@@ -1,0 +1,15 @@
+{
+  "schema": 1,
+  "domain": "localhost",
+  "chainId": 84532,
+  "registry": "0xcebc836226d5dda5706f07ee47024402bea60fd7",
+  "rpc": {
+    "urls": ["https://sepolia.base.org", "https://base-sepolia-rpc.publicnode.com"]
+  },
+  "dns": {
+    "resolvers": [
+      { "name": "cloudflare", "url": "https://cloudflare-dns.com/dns-query" },
+      { "name": "google", "url": "https://dns.google/resolve" }
+    ]
+  }
+}
